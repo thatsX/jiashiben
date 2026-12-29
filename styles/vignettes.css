@@ -1,0 +1,174 @@
+/* 以对话框上缘为地面，预留上方工具栏。 */
+#cs-vignette {
+  position: relative; grid-area: 1 / 1; pointer-events: none;
+  margin: 50px 0 8px; container-type: size;
+}
+#cs-vignette img { position: absolute; object-fit: contain; }
+.cs-bed-scene, .cs-after {
+  position: absolute; bottom: 3%; left: 50%; transform: translateX(-50%);
+  width: min(100cqw,135cqh); aspect-ratio: 1.4;
+  container-type: inline-size; color: #332536;
+}
+.cs-bed {
+  position: absolute; right: -6%; bottom: 3%; width: 69%; height: 25%;
+  border: 3px solid; border-radius: 13% 12% 5% 6%; transform: skew(-6deg);
+  background: linear-gradient(#fffdeb 0 27%,#c3e0ed 28% 58%,#563839 59% 65%,#c08b60 66%);
+  box-shadow: 2px 8px 0 #3b263990;
+}
+.cs-bed::before {
+  content:''; position:absolute; width:84%; left:11%; bottom:95%; height:230%;
+  border:3px solid; border-bottom:none; border-radius:20px 20px 0 0;
+  background: repeating-linear-gradient(90deg,#bc895f 0 22px,#945d48 22px 25px);
+}
+.cs-sleeper { width: 44%; bottom: 12%; left: 43%; transform: rotate(6deg); }
+.cs-zzz {
+  position:absolute; top:5%; left:81%; color:white; font:bold italic 11cqw/1 Georgia;
+  -webkit-text-stroke: 1.6px #392d54; transform:rotate(9deg);
+  animation: cs-snore 2s ease-in-out infinite;
+}
+@keyframes cs-snore { 60% {translate: 6% -18%;} }
+[data-beat="睡觉"] .cs-sleeper { animation: cs-breathe 2s ease-in-out infinite; }
+@keyframes cs-breathe { 52% {translate:0 -2%;} }
+
+/* 同一时钟。34% 撞上，停两帧，再翻两圈出画。 */
+.cs-runner {
+  width: 47%; left: 7%; bottom: 10%; transform: rotate(12deg);
+  animation: cs-charge 2s linear both;
+}
+@keyframes cs-charge {
+  0%,5% { transform:translateX(-180%) rotate(26deg); }
+  23% { transform:translate(-46%,-10%) rotate(19deg); }
+  34%,39% { transform:translate(23%,-6%) rotate(26deg); }
+  50% { transform:translate(-8%,-8%) rotate(-9deg); }
+  61% { transform:translateY(16%) rotate(4deg); }
+  75%,100% { transform:translateY(14%); }
+}
+[data-beat="撞飞"] .cs-sleeper { animation: cs-launch 2s linear both; }
+@keyframes cs-launch {
+  0%,34% { transform:rotate(6deg); }
+  39% { transform:translateX(4%) rotate(13deg); }
+  50% { transform:translate(14%,-30%) rotate(118deg); }
+  63% { transform:translate(31%,-51%) rotate(270deg); }
+  72% { transform:translate(45%,-54%) rotate(380deg); }
+  82% { transform:translate(74%,-46%) rotate(511deg); opacity:1; }
+  96%,100% { transform:translate(176%,-17%) rotate(735deg); opacity:0; }
+}
+.cs-bang, .cs-reaction {
+  position:absolute; font:bold italic 10cqw/1 sans-serif; color:#ffda41;
+  -webkit-text-stroke: .55cqw #3b2731; paint-order:stroke fill;
+  text-shadow:.5cqw .7cqw #382332;
+}
+.cs-bang { left:34%; top:15%; opacity:0; animation:cs-collision 2s both; }
+@keyframes cs-collision {
+  0%,33% {opacity:0; transform:scale(.4);}
+  35%,43% {opacity:1; transform:rotate(-15deg) scale(1.5);}
+  58%,100% {opacity:0; transform:translateY(-60%) rotate(5deg);}
+}
+[data-beat="撞飞"] .cs-bed { animation:cs-impact .28s .68s; }
+
+/* 收工后，布景和动作使用同一个坐标系。对白立绘在右前方。 */
+.cs-root:not([data-patient=""]) :is(#cs-bg,#cs-vignette) {
+  position:relative; grid-area:1 / 1; margin:0; min-height:0;
+}
+.cs-root:not([data-patient=""]) #cs-bg::after { background:linear-gradient(#27172952,transparent 20%,transparent 80%,#281c3330); }
+.cs-root:not([data-patient=""]) .cs-actor.right {
+  right:-22%; height:min(78%,48cqh,47cqw);
+}
+.cs-root:not([data-patient=""]) .cs-actor.right img { animation:cs-speak .27s ease-out; }
+@keyframes cs-speak { from { opacity:0; transform:translate(8%,12%); } }
+.cutscene-diner { min-height:0; }
+.cutscene-diner .station { pointer-events:none; }
+.cs-after {
+  --x:26%; --y:87%; --size:min(26cqw,25cqh);
+  width:var(--size); aspect-ratio:1; left:var(--x); bottom:calc(100% - var(--y));
+}
+/* 打烊后收起左下桌，给蕾叶留一块摔倒的空地。只影响剧情布景。 */
+.cs-root[data-patient="leye"] .layer-tables :is(.diner-table:nth-child(3),.diner-stool:nth-of-type(9),.diner-stool:nth-of-type(10)) { display:none; }
+.cs-after[data-person="leye"] { --x:29%; --y:88%; }
+.cs-after[data-person="kokono"] { --x:39%; --y:60%; }
+.cs-root[data-location="home"] #cs-bg { background-position:24% bottom; }
+.cs-root:not([data-patient=""]) .cs-screen { background:#332937; }
+.cs-root:not([data-patient=""]) .cs-dialogue { margin:0; border-radius:0; padding-bottom:max(14px,env(safe-area-inset-bottom)); }
+.cs-root[data-location="home"] .cs-after { --y:92%; --x:23%; }
+.cs-root[data-location="bedroom"] .cs-after { --x:27%; --y:80%; }
+.cs-root[data-location="bedroom"] #cs-bg::before {
+  content:''; position:absolute; inset:72% 0 0; border-top:5px solid #794d39;
+  background:repeating-linear-gradient(170deg,#79503633 0 2px,transparent 2px 28px),linear-gradient(#b9815d,#f8ce97);
+}
+.cs-after .cs-bed::after {
+  content:''; position:absolute; inset:100% 5% auto; height:40%;
+  border-inline:10cqw solid #754738; border-bottom:4cqw solid #532e273b;
+}
+.cs-after .cs-bed {
+  left:-35%; bottom:-11%; width:165%; height:36%;
+  background:linear-gradient(#fffdeb 0 27%,#c3e0ed 28% 58%,#563839 59% 65%,#c08b60 66%);
+}
+.cs-after .cs-bed::before { height:190%; }
+.cs-contact {
+  position:absolute; bottom:2%; left:13%; width:74%; height:14%;
+  background:#29162955; border-radius:50%; filter:blur(1px);
+}
+.cs-after:is([data-beat="栽倒"],[data-beat="抬走"]) .cs-contact { opacity:0; }
+.cs-patient { position:absolute; inset:0; transform-origin:50% 75%; }
+.cs-body { width:100%; height:100%; inset:0; filter:drop-shadow(2px 3px 1px #4d293d65); }
+.cs-after .cs-zzz { left:83%; top:-3%; font-size:29cqw; -webkit-text-stroke:1px #392d54; }
+.cs-diner-visitor {
+  left:13%; bottom:40%; width:min(25cqw,24cqh); translate:-50% 0; transform:rotate(8deg);
+  animation:cs-enter .32s both;
+}
+.cs-visitor { width:94%; bottom:-2%; right:75%; transform:rotate(8deg); animation:cs-enter .32s both; }
+.cs-root[data-location="home"] .cs-visitor { left:71%; bottom:6%; }
+.cs-root[data-location="bedroom"] .cs-visitor { left:73%; bottom:-19%; }
+.cs-after .cs-reaction { font-size:27cqw; top:-18%; right:0; -webkit-text-stroke:1.3cqw #382332; }
+.cs-reaction { top:8%; right:7%; transform:rotate(12deg); animation:cs-pop .35s; }
+.cs-patient.recline { transform-origin:50% 55%; transform:translateY(9%) rotate(-66deg); }
+.cs-patient.wrapped { inset:-28% 0 0; }
+.cs-quilt {
+  position:absolute; bottom:0; left:10%; width:83%; height:66%;
+  background: radial-gradient(circle,#fffbd8 0 16%,transparent 18%) 0 0/24cqw 24cqw,#87cdd8;
+  border:3px solid; border-radius:15%; box-shadow: inset 0 3cqw #e6faf3;
+}
+.cs-remote {
+  position:absolute; bottom:18%; left:66%; width:13%; height:31%; transform:rotate(56deg);
+  background:radial-gradient(circle at 50% 15%,#ff7059 10%,transparent 11%),repeating-linear-gradient(#44384b 0 14%,#aaa1a9 14% 18%);
+  border:2px solid; border-radius:18%;
+}
+.cs-after:is([data-beat="打盹"],[data-beat="坐睡"],[data-beat="睡着"],[data-beat="蒙头"]) .cs-body { animation:cs-breathe 2s infinite; }
+[data-beat="坐睡"] .cs-patient, [data-beat="叫不醒"] .cs-patient { transform:rotate(17deg); }
+[data-beat="摇晃"] .cs-patient, [data-beat="点瞌睡"] .cs-patient { animation:cs-wobble 1.7s infinite; }
+@keyframes cs-wobble { 32% {transform:rotate(8deg);} 73% {transform:rotate(-9deg) translateY(5%);} }
+[data-beat="失衡"] .cs-patient { transform:rotate(-17deg); }
+[data-beat="栽倒"] .cs-patient { transform:translate(23%,-3%) rotate(-90deg); animation:cs-fall .82s both; }
+@keyframes cs-fall {
+  from { transform:rotate(-17deg); }
+  37% { transform:translate(8%,0) rotate(-36deg); animation-timing-function:ease-in; }
+  75% { transform:translate(23%,-2%) rotate(-94deg); }
+  87% { transform:translate(19%,0) rotate(-84deg); }
+}
+.cs-after[data-beat="栽倒"] .cs-reaction { top:5%; right:-25%; animation-delay:.57s; animation-fill-mode:backwards; }
+[data-beat="拖出来"] .cs-patient { transform:rotate(-56deg); }
+[data-beat="拖出来"] :is(.cs-patient,.cs-visitor) { animation:cs-drag 1.4s both; }
+[data-beat="拖出来"] .cs-visitor { transform: rotate(16deg); }
+@keyframes cs-drag { from {translate:-90% 0;} 40%,60% {translate:-23% 1%;} }
+[data-beat="敲门"] .cs-reaction { animation:cs-impact .3s 2; }
+[data-beat="蒙头"] .cs-quilt { height:78%; animation:cs-hide .55s both; }
+@keyframes cs-hide { from {height:66%;} }
+[data-beat="逞强"] .cs-patient { transform:rotate(6deg); animation:cs-sit .52s both; }
+@keyframes cs-sit { from {transform:translateY(9%) rotate(-66deg);} 75% {transform:rotate(13deg);} }
+[data-beat="倒回去"] .cs-patient { animation:cs-sit .7s reverse both; }
+.cs-helper { width:95%; bottom:-11%; }
+.cs-helper.a { left:-58%; }
+.cs-helper.b { right:-58%; }
+[data-beat="抬走"] .cs-body { transform:rotate(72deg); }
+[data-beat="抬走"] .cs-patient { animation:cs-carry 2.1s both; }
+@keyframes cs-carry { 22% {translate:0 -9%;} 45% {translate:20% -3%;} 65% {translate:124% -5%;opacity:1;} to {translate:360% -3%; opacity:0;} }
+.cs-glint { position:absolute; top:33%; left:39%; font: bold 16cqw/1 serif; color:#fffcaf; text-shadow:0 0 7px #ff9b28; animation:cs-glow .95s infinite alternate; }
+@keyframes cs-glow { from {scale:.6;} to {scale:1.2;} }
+[data-beat="领悟"] .cs-reaction { color:#fff2ab; animation:cs-plus 1.3s both; }
+@keyframes cs-plus { from {translate:0 100%;opacity:0;} }
+.cs-rub { position:absolute; top:44%; left:35%; width:11%; height:7%; border:2px solid #915d6b; border-width:0 0 2px; border-radius:50%; box-shadow:0 3px #ffb5a9; transform:rotate(-22deg); animation:cs-rub .38s 5 alternate; }
+@keyframes cs-rub { to {translate:40% 0;} }
+@media (prefers-reduced-motion:reduce) {
+  [data-beat="撞飞"] .cs-sleeper {transform:translate(34%,-35%) rotate(45deg);}
+  .cs-bang { opacity:1; }
+}

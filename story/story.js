@@ -33,29 +33,29 @@ const STORY = {
 
   settlement: {
     big: [
-      { who: '蕾叶', say: 'NEST夺回计划大成功！心玖，你快看——' },
-      { who: '心玖', say: '说了多少次不要不敲门就进我的房间！' },
+      { who: '蕾叶', emotion: '兴奋', reaction: '震惊', say: 'NEST夺回计划大成功！心玖，你快看——' },
+      { who: '心玖', emotion: '生气', say: '说了多少次不要不敲门就进我的房间！' },
       { who: '蕾叶', say: '心玖！你也很开心吧！这都是你努力的结果哦？没有你的话，我们不可能有这样的结果的！' },
-      { who: '心玖', say: '……只是正常地付出劳动得到回报而已。' },
+      { who: '心玖', emotion: '心虚', say: '……只是正常地付出劳动得到回报而已。' },
       { who: '蕾叶', say: '就算承认也没关系哦？毕竟有人又在摸耳朵了~' },
     ],
     small: [
-      { who: '蕾叶', say: '稳中向好，一起前进吧，my family！' },
+      { who: '蕾叶', emotion: '得意', say: '稳中向好，一起前进吧，my family！' },
       { who: '心玖', say: '如果再缩减一些不必要的开支的话，盈利还可以更多……' },
-      { who: '蕾叶', say: '不管怎么样，门口那个音响绝对不能停！那可是我们family的爱的证明！' },
-      { who: '心玖', say: '哇~（捧读）' },
+      { who: '蕾叶', action: '前倾', say: '不管怎么样，门口那个音响绝对不能停！那可是我们family的爱的证明！' },
+      { who: '心玖', emotion: '无语', say: '哇~（捧读）' },
     ],
     slightLoss: [
-      { who: '蕾叶', say: '小亏……没事，只要family相互支持，一切都会好起来的……' },
+      { who: '蕾叶', emotion: '沮丧', say: '小亏……没事，只要family相互支持，一切都会好起来的……' },
       { who: '心玖', say: '有些是安排失误，有些是正常的波动，要是再注意一些的话能转亏为盈的。' },
       { who: '蕾叶', say: '心玖——你肯定有办法的吧——' },
-      { who: '心玖', say: '烦死了，快去算账，不要突然扑上来啊！' },
+      { who: '心玖', emotion: '震惊', say: '烦死了，快去算账，不要突然扑上来啊！' },
     ],
     bigLoss: [
-      { who: '蕾叶', say: '呜呜……怎么就变成这样了呢……不行，family不会认输！' },
+      { who: '蕾叶', emotion: '沮丧', say: '呜呜……怎么就变成这样了呢……不行，family不会认输！' },
       { who: '心玖', say: '我觉得我们还是应该考虑一下好好打工，毕竟我们还是学生……' },
-      { who: '蕾叶', say: '不行！我必须要保护我的family，也要把NEST拿回来，那是我们的NEST！' },
-      { who: '心玖', say: '赫赫……' },
+      { who: '蕾叶', action: '前倾', say: '不行！我必须要保护我的family，也要把NEST拿回来，那是我们的NEST！' },
+      { who: '心玖', emotion: '无语', say: '赫赫……' },
     ],
   },
 
@@ -183,17 +183,17 @@ const STORY = {
 const ZAOJIE_SCRIPT = {
   id: 'zaojie_script',
   lines: [
-    { bg: 'assets/bg/restaurant.png', portrait: null, text: '【餐馆内】' },
-    { portrait: 'leye', portraitSide: 'center', who: '蕾叶', say: '学到了！原来作曲要喝能量饮料啊！' },
-    { portrait: 'ningetsu', portraitSide: 'center', who: '宁月', say: '原来如此……（记笔记）能量饮料…可以…帮助作曲……' },
-    { portrait: 'chisato', portraitSide: 'center', who: '千樱梨', say: '那我们给心玖也准备一点吧！千樱梨联盟头号人物必须赞助手下一箱！' },
+    { bg: 'restaurant', portrait: null, text: '【餐馆内】' },
+    { portrait: 'leye', portraitSide: 'center', who: '蕾叶', emotion: '兴奋', say: '学到了！原来作曲要喝能量饮料啊！' },
+    { portrait: 'ningetsu', portraitSide: 'center', who: '宁月', action: '点头', say: '原来如此……（记笔记）能量饮料…可以…帮助作曲……' },
+    { portrait: 'chisato', portraitSide: 'center', who: '千樱梨', emotion: '得意', say: '那我们给心玖也准备一点吧！千樱梨联盟头号人物必须赞助手下一箱！' },
     
     { bg: 'assets/bg/home.png', text: '晚上，心玖收到了大家的心意……' },
-    { portrait: 'kokono', portraitSide: 'center', who: '心玖', say: '这是干嘛？' },
+    { portrait: 'kokono', portraitSide: 'center', who: '心玖', emotion: '震惊', say: '这是干嘛？' },
     { portrait: 'leye', portraitSide: 'center', who: '蕾叶', say: '我今天在餐馆听到了哦，作曲原来要大量消耗能量饮料啊！' },
-    { text: '心玖看着满桌的魔爪，嘴角抽搐了一下。' },
-    { portrait: 'kokono', portraitSide: 'center', who: '心玖', say: '（我也要OD吗……）' },
-    { portrait: 'kokono', portraitSide: 'center', who: '心玖', say: '不是说好了要攒钱吗？又带头乱花钱买这些东西……' },
+    { effect: '压暗', portrait: 'kokono', emotion: '无语', text: '心玖看着满桌的魔爪，嘴角抽搐了一下。' },
+    { portrait: 'kokono', portraitSide: 'center', who: '心玖', emotion: '黑脸', say: '（我也要OD吗……）' },
+    { portrait: 'kokono', portraitSide: 'center', who: '心玖', emotion: '生气', say: '不是说好了要攒钱吗？又带头乱花钱买这些东西……' },
     { bg: '', text: '【现金 -100，心玖好感 -10】' }
   ]
 };

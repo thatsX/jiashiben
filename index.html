@@ -7,6 +7,18 @@
 <link rel="stylesheet" href="styles/base.css">
 <link rel="stylesheet" href="styles/scenes.css">
 <link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/diner.css">
+<link rel="stylesheet" href="styles/living-room.css">
+<link rel="stylesheet" href="styles/motion.css">
+<link rel="stylesheet" href="styles/renovation.css">
+<link rel="stylesheet" href="styles/decor.css">
+<link rel="stylesheet" href="styles/furniture.css">
+<link rel="stylesheet" href="styles/cutscene.css">
+<link rel="stylesheet" href="styles/vignettes.css">
+<link rel="stylesheet" href="styles/mafia-games.css">
+<link rel="stylesheet" href="styles/nest.css">
+<link rel="stylesheet" href="styles/mafia-tasks.css">
+<link rel="stylesheet" href="styles/mafia-bar.css">
 </head>
 <body>
 <div id="loading-screen">
@@ -29,7 +41,7 @@
   <header id="status-bar">
     <div class="stat"><span class="label">周</span><span id="stat-week">1</span></div>
     <div class="stat"><span class="label">现金</span><span id="stat-cash">5000</span></div>
-    <div class="stat clickable" onclick="openLoanModal()"><span class="label">贷款 💰</span><span id="stat-loan">300000</span></div>
+    <button class="stat clickable" onclick="openLoanModal()"><span class="label">贷款 ↗</span><span id="stat-loan">300000</span></button>
     <div class="stat"><span class="label">净利</span><span id="stat-profit">0</span></div>
   </header>
 
@@ -77,15 +89,21 @@
 <script src="data/milestones.js"></script>
 <script src="data/events.js"></script>
 <script src="data/mafia.js"></script>
+<script src="data/mafia-games.js"></script>
 <script src="data/mafia_dialogues.js"></script>
 <script src="data/mafia_recipes.js"></script>
 
 <!-- 剧情层 -->
 <script src="story/story.js"></script>
-<script src="story/affinity.js"></script> 
+<script src="story/wishes.js"></script>
+<script src="story/affinity.js"></script>
+<script src="story/staging.js"></script>
 
 <!-- 核心层 -->
 <script src="core/utils.js"></script>
+<script src="systems/renovation.js"></script>
+<script src="systems/furniture.js"></script>
+<script src="systems/wishes.js"></script>
 <script src="core/state.js"></script>
 <script src="core/energy.js"></script>
 <script src="core/audio.js"></script>
@@ -104,17 +122,37 @@
 <script src="systems/banquet.js"></script>
 <script src="systems/tutorial.js"></script>
 <script src="systems/night.js"></script>
+<script src="systems/arcade.js"></script>
+<script src="ui/arcade.js"></script>
 <script src="systems/minigame.js"></script>
 <script src="systems/settlement.js"></script>
 <script src="systems/save.js"></script>
 <script src="systems/mafia.js"></script>
+<script src="systems/mafia-games.js"></script>
+<script src="ui/mafia-games.js"></script>
+<script src="systems/mafia-tasks.js"></script>
+<script src="ui/mafia-bar.js"></script>
+<script src="ui/mafia-tasks.js"></script>
+<script src="systems/nest.js"></script>
+<script src="ui/nest-art.js"></script>
+<script src="ui/nest.js"></script>
 
 
 <!-- 界面层 -->
 <script src="ui/modal.js"></script>
+<script src="ui/vignettes.js"></script>
+<script src="ui/cutscene.js"></script>
 <script src="ui/nav.js"></script>
+<script src="ui/guest-art.js"></script>
+<script src="ui/motion.js"></script>
+<script src="ui/equipment.js"></script>
+<script src="ui/decor.js"></script>
+<script src="ui/exchange.js"></script>
 <script src="ui/home.js"></script>
 <script src="ui/family.js"></script>
+<script src="ui/furniture-art.js"></script>
+<script src="ui/furniture.js"></script>
+<script src="ui/wishes.js"></script>
 <script src="ui/menu.js"></script>
 <script src="ui/shop.js"></script>
 <script src="ui/ledger.js"></script>

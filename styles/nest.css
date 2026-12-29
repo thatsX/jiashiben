@@ -1,0 +1,300 @@
+/* NEST 的地面棋盘。棋子按格子比例移动，背景沿用剧情里的门面。 */
+.nest {
+  --paper:#fff3cf;--ink:#181426;--yellow:#ffdb43;
+  background:radial-gradient(#efeaff13 1px,transparent 1px) 0 0/5px 5px,
+    linear-gradient(155deg,#512139,#171428 39%,#1c1e35 85%,#252949);
+  gap:clamp(4px,1cqh,10px);
+}
+.nest .arcade-title {position:relative;isolation:isolate;padding:0 3px;min-height:clamp(35px,5.8cqh,52px)}
+.nest .arcade-title::before {content:'';position:absolute;inset:0 41% 0 -18px;z-index:-1;background:repeating-linear-gradient(118deg,transparent 0 6px,#fff2 6px 9px),#c42b4e;clip-path:polygon(0 9%,100% 0,87% 90%,0 100%)}
+.nest .arcade-title h2 {font-size:clamp(18px,5.9cqw,31px);font-style:italic;font-weight:1000;color:#fff7dc;text-shadow:2px 2px #16132a,3px 3px #16132a;white-space:nowrap}
+.nest .arcade-title i {font:1000 italic 1.33em/1 Impact,'Arial Black',sans-serif;letter-spacing:-.045em;color:#ffe353;-webkit-text-stroke:.6px #211529}
+.nest .arcade-title i::after {content:'✦';color:white;font-size:.56em;vertical-align:top}
+.nest .arcade-title b {color:var(--ink);background:var(--paper);box-shadow:3px 3px #e64b69;font-size:.88em;white-space:nowrap;transform:skew(-6deg)}
+.nest .arcade-title button:disabled {display:none}
+.nest-tour {display:flex;gap:5px;margin:0 3px;transform:skew(-36deg)}
+.nest-tour i {flex:1;height:3px;background:#70607b}
+.nest-tour .lit {background:#ffdf60;box-shadow:0 0 5px #f54a5e}
+.nest-info,.nest-buttons {display:flex;gap:6px;align-items:center}
+.nest-info strong {color:#fff5d7;font-size:1.05em;letter-spacing:.04em;margin-right:auto}
+.nest-info strong::before {content:'✦';color:#ff6784;margin-right:4px}
+.nest-info span {font-size:.88em}
+.nest-info button,.nest .arcade-title button {padding:5px 9px;background:#372e45;color:white;border:1px solid #937d96;border-radius:5px;font-size:.86em;white-space:nowrap}
+
+
+.nest-buttons button {flex:1;box-shadow:0 3px #937464;border-radius:6px}
+.nest-buttons .arcade-go {flex:1.7;background:linear-gradient(115deg,transparent 0 83%,#fff6 83% 85%,transparent 85% 88%,#fff6 88% 90%,transparent 90%),#ffdb43}
+#nest-board {
+  position:relative;isolation:isolate;flex:1;min-height:0;overflow:hidden;border:2px solid #141225;
+  container-type:size;border-radius:9px;touch-action:none;box-shadow:0 0 0 1px #9587a766,0 4px #130f20;
+  background:linear-gradient(#7222446e,#1c142857 48%,#193758ab),url('../assets/bg/nest.png') center 54%/cover;
+}
+#nest-board::before {content:'';pointer-events:none;position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,#0f0e2599)}
+.nest-lighting {position:absolute;inset:0;pointer-events:none;overflow:hidden;mix-blend-mode:screen}
+.nest-lighting i {position:absolute;top:-10%;left:-9%;width:38%;height:145%;background:linear-gradient(#ff7799ae,#ffdca43d 45%,transparent 74%);clip-path:polygon(46% 0,54% 0,100% 100%,0 100%);transform-origin:50% 0;rotate:-22deg;animation:nest-light 6s ease-in-out infinite alternate}
+.nest-lighting i:nth-child(2) {left:69%;rotate:28deg;animation-delay:-3s}
+.nest-lighting i:nth-child(n+3) {top:auto;bottom:-9%;transform-origin:50% 100%;scale:1 -1;background:linear-gradient(#32baff94,#83fff62b 38%,transparent 65%);animation-delay:-2s;transform-origin:center}
+.nest-lighting i:nth-child(4) {left:60%;rotate:20deg}
+@keyframes nest-light {to{transform:rotate(15deg)}}
+#nest-cells {position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(5,1fr)}
+#nest-cells button {
+  --edge:#fb8c9d;--tile:#79223d35;position:relative;
+  background:linear-gradient(154deg,#ffffff0f 0 23%,transparent 24%),var(--tile);
+  box-shadow:inset 0 -4px #210d2355,inset 0 0 0 1px #ffe8e329;
+  border:1.5px solid #1b122966;border-radius:7px;font-size:1.6em;color:#b8edffc4;padding:0;translate:none;
+}
+#nest-cells button::before {content:'';position:absolute;inset:3px;border:2px solid var(--edge);border-radius:4px;opacity:.68;clip-path:polygon(0 0,12% 0,12% 18%,88% 18%,88% 0,100% 0,100% 100%,88% 100%,88% 82%,12% 82%,12% 100%,0 100%,0 82%,12% 82%,12% 18%,0 18%)}
+#nest-cells button:nth-child(n+7) {--edge:#aaa0ad;--tile:#140e2526}
+#nest-cells button:nth-child(n+10) {--edge:#78e7ff;--tile:#18618258}
+#nest-cells .nest-square:is(.picked,.guide,.over,:focus-visible) {background:#ffd32e47;box-shadow:inset 0 0 0 3px var(--yellow);color:var(--yellow)}
+#nest-cells .guide {animation:nest-guide .8s infinite alternate}
+#nest-cells .guide::after {content:'⇧';position:absolute;inset:0;display:grid;place-items:center;color:#ffe068;background:#4f4026b3;font-size:1.28em}
+@keyframes nest-guide {to{background:#ffc01414;box-shadow:inset 0 0 0 2px #ffe38a}}
+#nest-board .nest-split {position:absolute;top:50%;left:-3%;width:106%;transform:translateY(-50%) rotate(-2deg);pointer-events:none;display:flex;align-items:center;justify-content:center;gap:6%;background:linear-gradient(115deg,#ea375aa8,#bd2646 48%,#1589ac 50%,#198ec8ae);border-block:2px solid #150d21;height:8.4%}
+.nest-split::before,.nest-split::after {content:'';height:8px;flex:1;background:repeating-linear-gradient(-60deg,#fff6 0 3px,transparent 3px 6px)}
+#nest-board .nest-split b {color:#fff8e6;font-size:clamp(12px,4cqw,19px);font-weight:1000;letter-spacing:.15em;text-shadow:2px 2px #241a2b}
+.nest-split em {position:relative;font:1000 italic clamp(21px,8cqw,41px)/1 Impact,'Arial Black',sans-serif;color:#ffe253;letter-spacing:-.06em;text-shadow:2px 3px #19152c;-webkit-text-stroke:1px #1a1222;rotate:-6deg}
+.nest-split em::before {content:'';position:absolute;inset:-45% -32%;z-index:-1;background:#1b1427;clip-path:polygon(0 44%,28% 36%,19% 9%,43% 28%,66% 0,68% 24%,99% 12%,83% 51%,100% 68%,71% 73%,76% 96%,46% 81%,20% 100%,27% 74%,0 78%,16% 55%)}
+.nest-piece {position:absolute;width:33.333%;height:20%;pointer-events:none;transition:left .26s ease-in-out,top .26s ease-in-out,opacity .33s,scale .33s}
+.nest-piece.out {opacity:0;scale:.55}
+.nest-piece.dragging {z-index:12;transition:none;scale:1.2}
+.nest-piece::before {content:'';position:absolute;left:18%;bottom:10%;width:64%;height:18%;background:#1610298f;border-radius:50%;border:1.5px solid #61ddfa;box-shadow:0 0 10px #35a3ee88,inset 0 0 5px #35a3ee88}
+.enemy::before {border-color:#ff7f87;box-shadow:0 0 10px #f5486077,inset 0 0 5px #f5486077}
+.nest-piece .guard-art {height:95%;max-width:100%;overflow:visible}
+.nest-piece.chief .guard-art {height:103%}
+.suit-head {animation:nest-nod 2.1s infinite ease-in-out alternate}
+@keyframes nest-nod {to{translate:0 2px}}
+.nest-body img {animation:nest-breathe 2s infinite alternate ease-in-out}
+.nest-piece:nth-child(even) img,.nest-piece:nth-child(even) .suit-head {animation-delay:-1.35s}
+@keyframes nest-breathe {to{translate:0 -3%}}
+.nest-piece.out .nest-body {rotate:-21deg;translate:0 -15%;transition:.32s}
+.nest-body {position:absolute;inset:0 0 15%;display:flex;align-items:center;justify-content:center;filter:drop-shadow(1px 1px 0 #fff) drop-shadow(-1px -1px #fff) drop-shadow(0 4px 2px #190f24b0)}
+.nest-body img {width:100%;height:108%;object-fit:contain;-webkit-user-drag:none}
+.nest-piece .piece-name {color:#fff;font-size:clamp(10px,3cqw,14px);background:#134566;position:absolute;left:50%;bottom:8%;translate:-50% 0;line-height:1.28;padding:0 .48em;white-space:nowrap;border-radius:3px;box-shadow:1px 1px 0 #1b1123}
+.enemy .piece-name {background:#8b2033}
+.piece-hp {position:absolute;height:clamp(4px,1.2cqh,7px);background:#1e1526;bottom:2%;left:16%;width:68%;border:1px solid #17141e;border-radius:2px;overflow:hidden}
+.piece-hp i {display:block;content:'';height:100%;width:var(--hp,100%);background:#4cebb2;transition:width .2s}
+.enemy .piece-hp i {background:#ff6961}
+.nest-piece.shielded .nest-body::after {content:'';position:absolute;width:min(22cqw,16cqh);aspect-ratio:1;border-radius:50%;border:2px solid #79efff;background:radial-gradient(transparent 55%,#4dd3ff77);box-shadow:0 0 10px #8cd4ff}
+
+.nest-piece.marked .nest-body {filter:drop-shadow(0 0 5px gold) drop-shadow(1px 1px white)}
+.nest-piece.stun .nest-body {opacity:.65}
+.nest-piece.swing {z-index:4;animation:nest-swing .34s}
+.nest-piece.bonk .nest-body {animation:nest-bonk .28s}
+.nest-piece.casting .piece-name {animation:nest-cast .85s}
+@keyframes nest-swing {35%{translate:var(--dx) var(--dy);scale:1.14;rotate:7deg}}
+@keyframes nest-bonk {48%{translate:3px -2px;rotate:-10deg;filter:brightness(1.8) drop-shadow(0 0 4px #ff6862)}}
+@keyframes nest-cast {25%,65%{color:#27172b;background:gold;scale:1.25;box-shadow:0 0 14px gold}}
+#nest-effects {position:absolute;inset:0;z-index:8;pointer-events:none}
+#nest-effects b {position:absolute;translate:-50% -50%;font:bold 1.18em sans-serif;color:#ff9691;text-shadow:1px 2px #211329,-1px -1px #211329;white-space:nowrap;animation:nest-pop .69s both}
+.nest-piece.warning .piece-name {background:#ff3915;animation:nest-alarm .33s infinite alternate}
+@keyframes nest-alarm {to{box-shadow:0 0 12px gold;scale:1.18}}
+.nest-burst {position:absolute;translate:-50% -50%;padding:2px 5px;rotate:-7deg;white-space:nowrap;
+  font-weight:900;font-size:clamp(12px,3.45cqw,17px);color:#291a2c;background:#ffdc50;
+  box-shadow:2px 2px #2b1521;border:1px solid #2b1521;animation:nest-burst .94s both}
+.nest-burst.kokono {background:#83ffca}
+.nest-burst.ningetsu {background:#c6b1ff}
+.nest-burst.chief {background:#ec3834;color:white}
+@keyframes nest-burst {0%{scale:.4;opacity:0}15%{scale:1.1}70%{opacity:1}100%{opacity:0;translate:-50% -95%}}
+#nest-effects .foe {color:#ffe878}
+#nest-effects .heal {color:#86ffb8}
+#nest-effects .shield {color:#73eaff}
+@keyframes nest-pop {0%{scale:.3}25%{scale:1.23}100%{translate:-50% -165%;opacity:0}}
+#nest-effects i {position:absolute;width:10px;height:10px;border-radius:50%;background:#fffcce;box-shadow:0 0 7px 3px #61dbff;animation:nest-fly .2s linear forwards}
+#nest-effects .shout {box-shadow:0 0 7px 3px #ff3d51}
+@keyframes nest-fly {to{left:var(--x);top:var(--y)}}
+#nest-note {padding:7px 10px;background:#fff1cf;color:var(--ink);font-size:.9em;line-height:1.43;border-radius:5px;box-shadow:2px 2px #8c624b}
+#nest-note b {color:#9d2838}
+#nest-note small {display:block;color:#5d453f}
+
+#nest-note {position:relative;border-left:5px solid #fd5d61;background:repeating-linear-gradient(transparent 0 1.36em,#6a475518 1.36em 1.43em),#fff2d5;padding-left:12px}
+#nest-note::before {content:'';position:absolute;top:-3px;right:5%;width:15%;height:9px;transform:rotate(6deg);background:#f0c865bb}
+.skill-chisato {--hero:#ff7d99}
+.skill-leye {--hero:#ff9d4d}
+.skill-housaki {--hero:#b2a9ff}
+.skill-kokono {--hero:#66e0bc}
+.skill-ningetsu {--hero:#ffd779}
+.nest-skills {display:flex;gap:4px}
+.nest-skills button {position:relative;flex:1;height:clamp(51px,10cqh,85px);padding:0 0 5px;background:#221d33;border:2px solid var(--hero);border-radius:6px;overflow:hidden;box-shadow:0 2px #090919}
+.nest-skills button span {display:block;overflow:hidden;height:68%;background:repeating-linear-gradient(123deg,#ffffff30 0 3px,transparent 3px 9px),linear-gradient(-30deg,#25223c66,transparent),var(--hero)}
+.nest-skills img {height:100%;width:100%;scale:1.65;transform-origin:center top;object-fit:contain;filter:drop-shadow(1px 1px #fff) drop-shadow(-1px -1px #fff)}
+.nest-skills b {font-size:.85em;display:block;color:white;line-height:1.35}
+.nest-skills button[aria-disabled=true] {filter:grayscale(1);opacity:.48}
+.nest-end {align-items:center;justify-content:center;padding:5%;gap:clamp(8px,2cqh,19px);text-align:center;background:linear-gradient(#2216294a,#191323ed 49%),url('../assets/bg/nest.png') center/cover}
+.nest-photo {display:flex;width:100%;max-height:22%;align-items:flex-end;justify-content:center;position:relative}
+.nest-photo img {width:24%;margin:0 -2%;filter:drop-shadow(2px 1px white) drop-shadow(-1px -1px white) drop-shadow(0 4px 5px #130916)}
+.nest-photo img:nth-child(odd) {rotate:-6deg}
+.nest-photo img:nth-child(even) {rotate:5deg;translate:0 -11%}
+.nest-photo img:nth-child(3) {z-index:1;scale:1.27}
+.nest-end h2 {color:var(--yellow);font-size:1.84em;rotate:-3deg;text-shadow:2px 2px #491429,3px 3px #151323;z-index:1}
+.nest-end strong {color:#fff0bc}
+.nest-scores {display:flex;gap:5px;width:100%}
+.nest-scores>div {flex:1;min-width:0;font-size:.85em}
+.nest-scores b {color:var(--hero)}
+.nest-scores i {display:block;height:5px;margin:4px 0;background:linear-gradient(90deg,var(--hero) var(--bar),#484053 var(--bar));border-radius:1px}
+.nest-end button {width:100%;padding:10px}
+.nest-end .nest-perk {display:flex;align-items:center;gap:10px;text-align:left;padding:4px 10px;border-radius:5px;box-shadow:0 3px #9f6250}
+.nest-perk svg {height:clamp(32px,6.3cqh,58px);width:15%;rotate:-8deg}
+.nest-perk b {color:#982d32}
+.nest-perk span {color:#3b2737;font-size:.88em;margin-right:auto}
+.nest-perk:hover {background:#ffdf6b}
+#nest-effects .soup {background:#bcffce;box-shadow:0 0 10px 4px #66ffa9}
+#nest-effects .shout {border:2px solid #ffd7a1;background:#ff4242}
+#nest-effects .nest-spark {position:absolute;translate:-50% -50%;width:16%;aspect-ratio:1;background:#ffdf53;clip-path:polygon(40% 31%,59% 0,60% 38%,100% 26%,74% 56%,94% 84%,55% 71%,40% 100%,32% 73%,0 79%,25% 50%,5% 15%);animation:nest-spark .28s both}
+#nest-effects .nest-spark.heal {background:#89ffbc;clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%)}
+#nest-effects .nest-spark.shield {clip-path:polygon(50% 0,94% 19%,86% 79%,50% 100%,14% 79%,6% 19%);background:#84e8ff}
+@keyframes nest-spark {from{scale:.25;rotate:-25deg}to{scale:1.4;opacity:0;rotate:16deg}}
+#nest-stage:has(#arcade-cover:not([hidden])) * {animation-play-state:paused!important}
+@container (max-height:590px) {
+  #nest-note {font-size:12px;padding:4px 7px}
+  .nest-info button {padding:3px 7px}
+  .nest-end button {padding:5px}
+  .nest-end .nest-perk {padding:2px 6px;gap:6px}
+  .nest-end {gap:7px}
+  .nest-photo img {max-height:17cqh}
+  .nest .arcade-title {min-height:29px}
+}
+@media (prefers-reduced-motion:reduce) {
+  .nest-lighting i,.nest-body img,.suit-head {animation:none}
+}
+
+
+/* 站位配合和拆台预警 */
+.nest-links,.nest-actions {display:flex;align-items:center;gap:5px}
+.nest-links button {flex:1;font-size:.87em;white-space:nowrap;background:#312c40;color:#d8cddc;border:1px dashed #8a7b97;padding:6px 2px;border-radius:5px}
+.nest-links [aria-pressed=true] {color:#392036;background:#ffdf79;border:1px solid #ffedab}
+#nest-board.warning::after {content:'';position:absolute;inset:0;pointer-events:none;border:3px solid #ff415d;box-shadow:inset 0 0 26px #ff093998;animation:nest-warn .45s infinite alternate}
+@keyframes nest-warn {to{opacity:.36}}
+.nest-all {position:absolute;inset:33% -4%;z-index:10;background:repeating-linear-gradient(-16deg,#ffdd57 0 6%,#ffb736 6% 8%);border-block:4px solid #1b182d;display:flex;justify-content:center;align-items:center;transform:rotate(-5deg);animation:nest-join .9s both}
+.nest-all img {width:21%;height:100%;object-fit:contain;filter:drop-shadow(2px 1px white) drop-shadow(-2px 1px #2d1222)}
+.nest-all strong {position:absolute;bottom:-.6em;font-size:clamp(25px,8cqw,44px);color:white;font-weight:1000;font-style:italic;text-shadow:2px 2px #151025,4px 4px #d5284a;-webkit-text-stroke:1px #34142a}
+@keyframes nest-join {0%{translate:-110%}20%,80%{translate:0}100%{translate:110%}}
+@container (max-height:590px) {
+  .nest-links button {padding:4px 2px}
+
+}
+
+
+/* 战术回合。黄框是当前目标，红签是拆台伤害，绿签表示已拦截。 */
+.nest-piece .raid-tag:not(:empty) {
+  position:absolute;right:3%;top:2%;background:#bd1339;border:1.5px solid #ffdecf;
+  border-radius:3px;color:#fff;padding:1px 4px;white-space:nowrap;
+  font-size:clamp(11px,3.1cqw,15px);font-weight:bold;box-shadow:1px 2px #241325;rotate:3deg;
+}
+.nest-piece.stopped .raid-tag:not(:empty) {background:#08624d;border-color:#a4ffe2}
+.nest-piece.marked {border:2px solid #ffe35a;border-radius:8px;background:#fdc63826;box-shadow:inset 0 0 9px #ffc82d7d}
+
+.nest-piece.marked .piece-name::before {content:'◎ '}
+.nest-readout {display:flex;align-items:center;padding:4px 6px;min-height:3.1em;gap:9px;background:#100d21af;border-radius:5px}
+.nest-readout #nest-alert {flex:0 0 27%;font-size:.9em;text-align:center;color:#ffdd54;line-height:1.3}
+.nest-readout #nest-alert.urgent {color:#ff867c}
+.nest-readout #nest-feed {color:#ffeddb;line-height:1.32;font-size:clamp(12px,3.36cqw,15px)}
+.nest-actions button {flex:1;min-height:42px;padding:5px}
+.nest-actions #nest-rally {color:#ffeec4;background:#702845;border:1px solid #ff909e}
+.nest-actions .arcade-go {flex:1.45}
+.nest-actions button:disabled,.nest-actions [aria-disabled=true] {opacity:.54}
+.nest-skills button {height:clamp(54px,9.6cqh,84px);padding:0 0 1px}
+.nest-skills .chosen,.nest-actions #nest-rally.chosen {border-color:#ffe23e;box-shadow:inset 0 0 0 2px #ffcf33,0 0 6px #ffcc39;background:#933646}
+.nest-skills button em:not(:empty) {position:absolute;top:0;right:0;min-width:21px;color:#24152c;background:var(--yellow);font-weight:900;padding:1px 4px;border-radius:0 0 0 6px;font-size:.9em}
+.nest-skills button[aria-disabled=true] {opacity:.62}
+.nest-skills button.chosen[aria-disabled=true] {filter:none;opacity:1}
+@container (max-height:590px) {
+  .nest-actions button {min-height:34px}
+  .nest-readout {padding:3px 5px;gap:6px}
+  .nest-readout #nest-feed {font-size:11.5px}
+}
+
+
+#nest-legend {position:absolute;top:50%;left:0;right:0;translate:0 -50%;padding:6px 0;pointer-events:none;color:#fff6eb;background:#161522dd;border-block:1px dashed #f7e1ae77;font-size:clamp(11px,3.5cqw,15px);text-align:center}
+#nest-legend b {color:#ff8993}
+#nest-legend em {font-style:normal;color:#ffe079;font-weight:bold}
+#nest-board .nest-vital:not(:empty) {position:absolute;top:4%;left:3%;background:#241623ed;color:#ffeb88;font:800 clamp(10px,2.9cqw,14px)/1.3 Arial;padding:1px 3px;border-radius:3px}
+#nest-board .raid-tag:not(:empty) {right:1%;top:29%;rotate:4deg}
+#nest-board .stopped .raid-tag {color:white}
+
+
+
+/* 长按敌人查看安保队资料。 */
+#nest-stage:has(#nest-intel:not([hidden])) * {animation-play-state:paused!important}
+#nest-cells {-webkit-touch-callout:none}
+#nest-details {color:#ffdf73;border-color:#b99561}
+.nest-info {white-space:nowrap}
+@container (max-width:365px) {
+  .nest-info {gap:4px}
+  .nest-info button {padding:4px 5px}
+  .nest-info strong {font-size:.95em}
+}
+#nest-intel {
+  position:absolute;inset:0;z-index:35;background:#100e23c9;
+  display:grid;place-items:center;padding:10px;overflow:auto;touch-action:pan-y;
+  font-size:clamp(13px,3.7cqw,17px);line-height:1.5;text-align:left;
+}
+#nest-intel article {
+  width:min(100%,400px);margin:auto;display:grid;gap:.6em;padding:1em;
+  color:#2c2032;background:repeating-linear-gradient(transparent 0 23px,#d7b77833 23px 24px),#fff4d9;
+  border:3px solid #231c31;border-radius:8px;box-shadow:4px 5px #b63050;
+}
+#nest-intel article :is(div,span) {color:inherit}
+#nest-intel header {display:flex;align-items:center;gap:1em}
+#nest-intel .guard-art {width:5.6em;transform:rotate(-5deg);background:#efc288;border:2px solid #231c31;box-shadow:2px 3px #211931}
+#nest-intel strong {display:block;font-size:1.55em;line-height:1.25}
+#nest-intel small,#nest-intel b {color:#a31e41;font-weight:900}
+#nest-intel article .intel-turn {text-align:center;font-weight:bold;background:#b32248;color:white;transform:skew(-5deg);padding:.27em}
+#nest-intel .intel-turn.safe {background:#08624d}
+#nest-intel .intel-rule {padding-top:.5em;border-top:2px dashed #bda999}
+@container (max-height:530px) {
+  #nest-intel article {padding:.7em;gap:.35em;font-size:13px}
+  #nest-intel .guard-art {width:4.7em}
+}
+
+/* 演习和回合顺序 */
+.nest[data-drill=true] .arcade-title h2 {font-size:clamp(15px,5cqw,25px)}
+.nest-buttons button {white-space:nowrap;padding:5px 3px}
+.nest-buttons #nest-start {flex:1.25;font-size:1em}
+#nest-drill {background:#ffe8a2;border:2px dashed #ab4535}
+#nest-flow {display:flex;align-items:center;justify-content:space-evenly;background:#120f20aa;border-radius:4px;font-size:clamp(11px,3.05cqw,15px)}
+#nest-flow span {color:#fcebc7;padding:2px 4px;border-radius:3px}
+#nest-flow em {color:#d59096;font:bold 1.2em Arial}
+#nest-flow .now {background:var(--yellow);color:#251a33;font-weight:900}
+#nest-flow .passed {opacity:.58}
+#nest-intel .ally-card img {width:5.6em;transform:rotate(-4deg);background:var(--hero);border:2px solid #231c31;box-shadow:2px 3px #211931}
+#nest-skills,#nest-rally {-webkit-touch-callout:none}
+#nest-skills button[aria-disabled=true] {cursor:default}
+
+/* 沿用剧情里五人的极道立绘 */
+.nest-cut {
+  position:absolute;inset:31% -3% 31%;z-index:10;display:flex;align-items:center;justify-content:flex-end;
+  transform:rotate(-4deg);border-block:4px solid #181427;box-shadow:0 0 0 2px #fff0d2,0 0 0 100vmax #120b1e78;
+  background:repeating-linear-gradient(125deg,#fff3 0 3px,transparent 3px 9px),linear-gradient(108deg,var(--hero) 44%,#1b1328 44.5% 46%,#fff6da 46.5% 48%,#302239 48.5%);
+  animation:nest-join .9s both;
+}
+.nest-cut :is(img,svg) {position:absolute;width:51%;height:139%;left:0;bottom:-10%;object-fit:contain;filter:drop-shadow(-2px -2px #fff) drop-shadow(2px 2px #261b2c)}
+.nest-cut div {width:53%;padding-right:4%;text-align:center;transform:rotate(2deg)}
+.nest-cut small {display:inline-block;font-size:clamp(12px,3.9cqw,20px);color:var(--hero);font-weight:900;border-bottom:2px solid}
+.nest-cut strong {display:block;color:white;font-size:clamp(19px,6.1cqw,33px);line-height:1.6;font-weight:1000;font-style:italic;text-shadow:2px 2px #131024,3px 3px #c22748}
+.enemy-cut {--hero:#ff7187}
+.nest-stop {
+  position:absolute;z-index:9;translate:-50% -50%;rotate:-10deg;white-space:nowrap;
+  background:#143431f2;border:3px double #94ffdc;color:#adffda;box-shadow:2px 3px #1b142b;
+  padding:1px 4px;font-size:clamp(14px,4.3cqw,21px);line-height:1.25;font-weight:1000;
+  animation:nest-stamp .96s both;
+}
+@keyframes nest-stamp {0%{scale:1.65;opacity:0}14%{scale:.9}23%,82%{scale:1;opacity:1}100%{scale:1.06;opacity:0}}
+@container (max-height:560px) {
+  #nest-stage {gap:4px}
+  #nest-flow span {padding-block:0}
+  .nest-buttons button {font-size:.9em}
+}
+@media (prefers-reduced-motion:reduce) {
+  .nest-cut,.nest-all,.nest-stop {animation-name:nest-fade}
+  @keyframes nest-fade {from{opacity:.96}to{opacity:1}}
+}
+
+.nest-piece.acting .piece-name {animation:nest-active .3s both}
+@keyframes nest-active {0%,80%{background:#ffdf60;color:#29182a;box-shadow:0 0 9px #ffdf60}}
+#nest-board:has(.nest-stop) .stun .raid-tag {visibility:hidden}
+
+#nest-cells .nest-square.reach {box-shadow:inset 0 0 0 2px #ffb05c;background:#fb7f2544}
+#nest-cells .nest-square.guard-row {box-shadow:inset 0 0 0 2px #70eaff;background:#1189c056}
+
+.nest-piece.covered .raid-tag:not(:empty) {background:#235086;border-color:#a3edff;color:white}

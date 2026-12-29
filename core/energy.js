@@ -42,3 +42,15 @@ function isCharBusyWithProject(charId) {
   if (state.banquet && state.banquet.prepAssignedChar === charId) return true;
   return false;
 }
+
+function getTaskEnergyCost(character) {
+  const { task, workShop } = character.current;
+  if (task === 'work') return getWorkShop(workShop)?.energyCost ?? 25;
+
+  const cost = TASKS.find(item => item.id === task)?.energyCost ?? 0;
+  const coworkers = characters.filter(member => member.current.task === task);
+  if (coworkers.length < 2) return cost;
+  if (task === 'buy') return cost * (1 / 3);
+  if (task === 'kitchen' || task === 'wash' || task === 'front') return cost * (2 / 3);
+  return cost;
+}

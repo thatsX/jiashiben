@@ -18,7 +18,7 @@ const CUSTOMERS = [
   //  适合一次性剧情客人
   // ============================================================
   { id: 'critic',    name: '美食评论家', type: 'special', minWeek: 4, once: true },
-  { id: 'zhulaoban', name: '两江总督',     type: 'special', minWeek: 8, once: true, chance: 0.1 },
+  { id: 'zhulaoban', name: '两江总督', type: 'special', minWeek: 8, once: true, chance: 0.1 },
 
   // ============================================================
   //  特殊客人：互动式（有对话选项）

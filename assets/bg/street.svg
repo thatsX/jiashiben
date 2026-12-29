@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 660" preserveAspectRatio="none">
+  <defs>
+    <pattern id="paving" width="16" height="12" patternUnits="userSpaceOnUse">
+      <rect width="16" height="12" fill="#eedbb5"/>
+      <path d="M16 0H0V12" fill="none" stroke="#d4bf9f" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="grass" width="31" height="29" patternUnits="userSpaceOnUse">
+      <rect width="31" height="29" fill="#a5ce86"/>
+      <path d="m6 9 2 3 2-4m13 13 2 2" stroke="#74ab69" stroke-width="1.5" fill="none"/>
+    </pattern>
+    <g id="tree" stroke="#444332" stroke-width="2">
+      <ellipse cx="3" cy="14" rx="18" ry="6" fill="#414924" opacity=".24" stroke="none"/>
+      <path d="M-3-6h6l1 20h-8Z" fill="#c1804a"/>
+      <path d="M-14-10c-1-16 23-20 27-4C29 1 10 11 2 6-10 14-26 2-14-10Z" fill="#5e9955"/>
+      <path d="M-14-10C-15-26 8-30 11-13 6-8 7-1-6 0q-13 0-8-10" fill="#91c952" stroke="none"/>
+      <path d="M-9-15q2-6 8-5" fill="none" stroke="#e0f39d" stroke-linecap="round" stroke-width="3"/>
+    </g>
+    <g id="lamp" stroke="#494040" stroke-width="1.8" stroke-linejoin="round">
+      <path d="M-5 0H5L3-6H2V-30h-4V-6h-1Z" fill="#72848b"/>
+      <path d="M-7-42H7L5-30H-5Z" fill="#ffe781"/>
+      <path d="M0-48l9 6H-9Z" fill="#456277"/>
+    </g>
+    <g id="cross" stroke="#fffbde" stroke-width="5">
+      <path d="M-20 0v18M-12 0v18M-4 0v18M4 0v18M12 0v18M20 0v18"/>
+    </g>
+    <g id="block">
+      <rect x="-9" y="0" width="174" height="182" rx="14" fill="url(#paving)" stroke="#686360" stroke-width="3"/>
+      <rect x="-8" y="8" width="160" height="152" rx="8" fill="url(#grass)" stroke="#b6a97b" stroke-width="2"/>
+      <path d="M53 158h52v23H53Z" fill="url(#paving)"/>
+      <path d="M20 163h30m55 0h30" stroke="#fff5d2" stroke-width="3"/>
+    </g>
+    <g id="planter" stroke="#684638" stroke-width="1.4">
+      <path d="M0 0h34l-2 10H2Z" fill="#c97e5a"/>
+      <path d="M0 1q-4-10 6-7Q13-16 21-7 29-14 35 1Z" fill="#68a04f"/>
+      <path d="M6-4h1m9-3h1m9 3h1" stroke="#ffce53" stroke-linecap="round" stroke-width="5"/>
+    </g>
+    <g id="bench" stroke="#4f3c37" stroke-width="2">
+      <path d="M4 0v26M50 0v26"/>
+      <path d="M0 0h54v10H0zm-2 14h58v6H-2Z" fill="#cd8651"/>
+    </g>
+  </defs>
+  <!-- 两条支路与一条主街。六块地和路面分开。 -->
+  <rect width="400" height="660" fill="#81858a"/>
+  <path d="M200 0v660M0 231h400M0 461h400" stroke="#ffe394" stroke-width="3" stroke-dasharray="15 12"/>
+  <path d="M172 0v205m0 53v177m0 52v173M228 0v205m0 53v177m0 52v173M0 200h163m74 0h163M0 262h163m74 0h163M0 430h163m74 0h163M0 492h163m74 0h163" stroke="#faf6d5" stroke-width="2"/>
+  <use href="#block" y="12"/><use href="#block" transform="translate(400 12) scale(-1 1)"/>
+  <use href="#block" y="268" transform="translate(0 26) scale(1 .89)"/><use href="#block" transform="translate(400 264) scale(-1 .89)"/>
+  <use href="#block" y="498"/><use href="#block" transform="translate(400 498) scale(-1 1)"/>
+  <use href="#cross" x="200" y="174"/><use href="#cross" x="200" y="400"/>
+  <use href="#cross" transform="translate(112 231) rotate(90)"/><use href="#cross" transform="translate(304 461) rotate(90)"/>
+  <path d="M187 308h26l-13-15Z M197 303h6v21h-6Z M187 571h26l-13 15Z M197 558h6v17h-6Z" fill="#fcf5de"/>
+  <use href="#tree" x="9" y="42"/><use href="#tree" x="132" y="40"/>
+  <use href="#tree" x="261" y="45"/><use href="#tree" x="385" y="30"/>
+  <use href="#tree" x="13" y="172"/><use href="#tree" x="388" y="173"/>
+  <use href="#tree" x="15" y="287"/><use href="#tree" x="383" y="283"/>
+  <use href="#tree" x="135" y="393"/><use href="#tree" x="389" y="399"/>
+  <use href="#tree" x="15" y="530"/><use href="#tree" x="10" y="638"/>
+  <use href="#planter" x="105" y="174"/><use href="#planter" x="260" y="177"/>
+  <use href="#planter" x="18" y="398"/><use href="#planter" x="262" y="400"/>
+  <use href="#lamp" x="156" y="181"/><use href="#lamp" x="245" y="415"/>
+  <use href="#lamp" x="154" y="615"/><use href="#lamp" x="244" y="175"/>
+  <!-- 街角公园 -->
+  <path d="M238 635Q313 638 330 604" stroke="#ffda99" stroke-width="20" fill="none"/>
+  <use href="#tree" x="389" y="523"/><use href="#tree" x="379" y="641"/>
+  <use href="#lamp" x="248" y="619"/>
+  <use href="#bench" x="306" y="627"/><use href="#planter" x="262" y="640"/>
+</svg>

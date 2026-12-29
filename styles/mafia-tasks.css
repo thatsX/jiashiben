@@ -1,0 +1,190 @@
+.task-game {
+  background-color:#211a28;background-size:cover;background-position:center;
+  color:#fff1cf;gap:clamp(7px,1.6cqh,16px);position:relative;isolation:isolate;
+}
+.task-game [hidden] {display:none!important}
+.task-game:has(#arcade-cover:not([hidden])) * {animation-play-state:paused!important}
+.task-game .mission-head {gap:5px}
+.task-game .mission-head h2 {font-size:1.38em;flex:1}
+.task-game .mission-head strong {font-size:.92em;padding:4px 6px}
+.task-game .mission-head button,.task-game #arcade-resume {border-radius:4px;background:#413244;color:#fff3d4;border:1px solid #ffe5ad;padding:5px 9px}
+.task-game .book-voice {display:flex;gap:9px;align-items:center}
+.task-game .book-voice div {font-size:.97em;color:#2c1624}
+.task-game .book-voice img {width:min(22cqw,14cqh);filter:drop-shadow(2px 2px #fff)}
+.task-game .task-paper {
+  display:flex;flex-direction:column;gap:6px;position:relative;margin:12px 3px 5px;padding:20px 3% 3%;
+  background:repeating-linear-gradient(transparent 0 23px,#69462519 23px 24px),#ffefc6;
+  color:var(--pen);border:2px solid;box-shadow:3px 5px #b84250;flex:1;
+}
+.task-paper .task-tag {position:absolute;left:4%;top:-12px;rotate:-3deg;background:#b01f41;color:#fff6da;padding:3px 11px}
+#task-clock {position:absolute;right:3%;width:42%;height:16px;top:-8px;background:#321d32;border:1px solid;border-radius:4px}
+#task-clock i {display:block;width:var(--left);height:100%;background:#dc375a}
+#task-clock b {position:absolute;inset:0;text-align:center;color:white;font:bold 12px/14px Arial;text-shadow:1px 1px #221525}
+#task-board {display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;flex:1}
+.task-paper button,.task-tools button {
+  border:2px solid #261725;border-radius:5px;color:var(--pen);background:#fffaf0;
+  padding:5px 2px;box-shadow:1px 2px #3c2232;min-height:34px;
+}
+.task-paper button:disabled {opacity:1}
+.task-tools {display:flex;gap:6px;align-items:stretch;justify-content:center}
+.task-tools button {flex:1;padding:7px 1px}
+#task-footer button:last-child:not(.mission-go) {background:#322538;border-color:#e6cbab;color:#fff6d9}
+.task-paper :is(img,svg) {display:block;margin:auto;width:100%;height:min(12cqh,21cqw);object-fit:contain;filter:drop-shadow(1px 2px #25172b44)}
+.task-paper small {display:block;font-weight:800}
+.task-paper strong {display:block;font-size:1.35em}
+.task-game button.up {background:#ffda65;box-shadow:0 0 0 2px #bd334b}
+.task-paper .task-strip {text-align:center;font-weight:bold;font-size:.93em}
+.task-paper button.back {background:repeating-linear-gradient(120deg,#341d38 0 8px,#472947 8px 11px);color:#ffdb69}
+
+.task-game .task-tools button:disabled {opacity:.5}
+
+/* 舞台暗牌 */
+.encore-order,.encore-band {display:flex;justify-content:center;gap:2px}
+.encore-order b {background:var(--hero,#fff9eb);min-width:17%;text-align:center;border:1.5px solid;border-radius:4px;padding:8px 2px;font-size:.9em}
+.encore-band {position:relative;padding:12% 0;gap:0;background:repeating-linear-gradient(115deg,#fff1 0 8px,transparent 8px 16px),#231a35;border-radius:6px}
+.encore-band>div {width:20%;padding:0 1px}
+.encore-band button {width:100%;height:min(17cqh,29cqw);background:var(--hero);color:#1c1224;padding:0}
+.encore-band img {height:70%}
+.encore-band .back {border-color:#ffefb0}
+.encore-band .swapping {animation:encore-cross 1.25s both;z-index:2}
+.encore-band .swapping button {box-shadow:0 0 7px #ffe692}
+@keyframes encore-cross {
+  0%,12% {translate:var(--offset) 0}
+  27% {translate:var(--offset) clamp(-26px,calc(var(--offset) * .33),26px)}
+  72% {translate:0 clamp(-26px,calc(var(--offset) * .33),26px)}
+  90%,100% {translate:0 0}
+}
+
+/* 侦查方格与挪车共用六列棋盘 */
+.desk-board,.park-grid {
+  position:relative;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);
+  width:min(100%,48cqh);aspect-ratio:1;align-self:center;gap:2px;padding:4px;
+  background:#34283a;border:2px solid #25152a;border-radius:6px;
+}
+.desk-board button {min-height:0;padding:0;box-shadow:inset -3px -3px #917686,inset 2px 2px #fff5da;
+  background:#efce99;font-size:1.24em;border:none;border-radius:3px}
+.desk-board .open {background:#fffae8;box-shadow:none;color:#a42c42}
+.desk-board .count-1 {color:#324aac}
+.desk-board .count-2 {color:#0f7154}
+.desk-board .flagged {background:#ae3153;color:white}
+.desk-board .danger {color:white;background:#9e1728}
+.park-grid {
+  --car-0:#a780c8;--car-1:#e19658;--car-2:#77c2cd;--car-3:#88be8f;
+  background:repeating-linear-gradient(90deg,#fff2 0 1px,transparent 1px 16.66%),
+    repeating-linear-gradient(0deg,#fff2 0 1px,transparent 1px 16.66%),#393841;
+}
+.park-grid::after {content:'▶';position:absolute;left:98%;top:35%;background:#f7b744;color:#331e25;padding:2px 1px;font-size:1.05em;border-radius:3px}
+.park-grid .car {position:relative;min-height:0;border-radius:8px;border:1px solid #151628;background:var(--paint);box-shadow:inset 0 -3px #231a3150,0 2px #17141f;padding:0}
+.car::before {content:'';position:absolute;inset:12% 10%;border-inline:9px solid #152136b3;border-radius:6px;box-shadow:inset 1px 2px #ffffff75}
+.car.vertical::before {border-inline:none;border-block:8px solid #152136b3;inset:10% 11%}
+.park-grid .car:first-child {background:linear-gradient(90deg,#fff 0 40%,#477cea 40% 50%,#eb3648 50% 60%,white 60%)}
+.park-grid .car:first-child b {background:#fff;color:#1c214c;padding:1px 2px;font-size:.85em}
+.park-grid .selected {outline:3px solid #ffda47;z-index:1}
+.park-grid .car b {position:relative;color:#191728;font-weight:900}
+
+/* 心玖的算式 */
+.task-paper .ledger-goal {text-align:center;background:#fffdf3;border:2px dashed #8a4d45;padding:10px;rotate:-1deg}
+.ledger-goal b {font:900 1.9em monospace}
+.ledger-goal small {letter-spacing:.1em;color:#9e2e45}
+.ledger-formula {display:flex;justify-content:center;align-items:center;gap:3px;font-size:clamp(15px,4.9cqw,22px)}
+.ledger-formula b {min-width:.9em;text-align:center}
+.ledger-formula button {flex:1;min-width:0;max-width:46px;height:clamp(37px,11cqw,50px);background:#ffd876;padding:0}
+@container (max-height:680px) {
+  .task-game {gap:5px;padding:8px}
+  .task-game .book-voice div {padding:6px;font-size:12px}
+  .task-game .task-paper {gap:5px;padding:16px 2% 7px}
+  #task-board {gap:5px}
+  .task-game .mission-head h2 {font-size:1.22em}
+  .task-game .mission-head strong {font-size:.87em}
+  .desk-board,.park-grid {width:min(100%,45cqh)}
+}
+
+/* 拳场与 NEST 门前。人物和头顶的牌分层，出拳不带着赔率飞。 */
+.task-1 .task-paper,.task-B .task-paper {background:#22172c;border-color:#130e1d;padding:18px 0 8px;box-shadow:0 0 0 1px #9b676a}
+.task-1 .task-tag,.task-B .task-tag {z-index:1}
+.task-1 #task-board,.task-B #task-board {justify-content:flex-start;color:#fff1d4}
+.task-paper .ring-purse {font-weight:bold;text-align:center;font-size:.95em;color:#ffda67}
+.task-1 .task-paper .task-tools,.task-B .task-paper .task-tools {margin:0 7px;min-height:35px;align-items:center}
+.task-1 .task-paper .task-strip,.task-B .task-paper .task-strip {color:#ffedda}
+.task-paper .fight-scene {
+  display:flex;isolation:isolate;position:relative;flex:1;min-height:174px;overflow:hidden;
+  background:linear-gradient(#15112755,#2a172751),url('../assets/bg/ring.png') center 38%/cover;
+  border-block:2px solid #392640;
+}
+.fight-scene.alley {background:linear-gradient(#1a1125aa,#220f2644),url('../assets/bg/nest.png') center 55%/cover}
+.fight-floor {position:absolute;inset:67% 0 0;background:linear-gradient(#29254466,#28324622),repeating-linear-gradient(95deg,#3d394d 0 38px,#363347 38px 41px);transform:perspective(90px) rotateX(15deg) scale(1.3)}
+.club .fight-floor {background:radial-gradient(ellipse at top,#8282a3,#353557 65%);border-top:3px solid #241e38}
+.club::before,.club::after {content:'';position:absolute;left:0;right:0;height:3px;background:#dd5e55;top:44%;box-shadow:0 2px #302437,0 3.3cqh #e7caa7,0 6.6cqh #3666af;pointer-events:none}
+.club::after {top:auto;bottom:6%;rotate:1deg;box-shadow:0 2px #1d1629,0 14px #f9ebb9;z-index:3}
+.fight-scene button.corner {
+  flex:1;position:relative;isolation:isolate;padding:0;border:none;background:transparent;box-shadow:none;
+  --ribbon:#a11f39;--toward:75%;--back:-15%;--tilt:10deg;overflow:visible;
+}
+.fight-scene .corner:nth-of-type(2) {--ribbon:#235796;--toward:-75%;--back:15%;--tilt:-10deg}
+.corner .fight-sign {
+  position:absolute;bottom:min(71%, 19% + 39cqw, 100% - 3em - 13px);left:6%;right:6%;padding:3px 1px 5px;color:white;background:var(--ribbon);
+  border:2px solid #f9dcbe;border-radius:4px;rotate:-2deg;box-shadow:2px 3px 0 #26132c;line-height:1.4;
+  font-size:clamp(11px,3.38cqw,17px);white-space:nowrap;
+}
+.corner:nth-of-type(2) .fight-sign {rotate:2deg}
+.corner .fight-sign::after {content:'';position:absolute;top:100%;left:calc(50% - 7px);border:7px solid transparent;border-top-color:#f9dcbe}
+.corner .fight-sign span {display:block;color:#fff4ac}
+.corner.wager .fight-sign {border-color:#ffed6b;box-shadow:0 0 10px #ffe14a}
+.corner .fight-hp {height:6px;margin:3px 7px 0;background:#281c33;border-radius:3px;overflow:hidden}
+.fight-hp i {height:100%;display:block;background:#73edb2}
+.corner small {position:absolute;bottom:11%;left:50%;translate:-50% 0;background:#ffde57;color:#191029;padding:1px 6px;white-space:nowrap;rotate:4deg}
+.corner .boxer {position:absolute;left:10%;width:80%;height:55%;max-height:39cqw;bottom:13%;pointer-events:none}
+.boxer::before {content:'';position:absolute;inset:84% 12% 1%;border-radius:50%;background:#130b2788;filter:blur(2px)}
+.boxer .figure {display:block;position:absolute;inset:0}
+.corner .figure :is(img,svg) {height:100%;width:100%;object-fit:contain;filter:drop-shadow(1px 2px #ffe7ca) drop-shadow(-1px -1px #201227)}
+.alley .corner:first-of-type .figure img {transform:scale(1.12);transform-origin:50% 90%}
+.corner:nth-of-type(2) .figure svg {scale:-1 1}
+.boxer.jab {animation:ring-jab .48s both}
+.corner:has(.jab) {z-index:1}
+.boxer .recoil {animation:ring-knock .46s both}
+.corner .impact {
+  position:absolute;top:37%;left:50%;translate:-50% -50%;color:#ffea7c;font-size:1.6em;
+  text-shadow:2px 2px #6a1725,-2px -1px #351124;animation:ring-point .72s both;
+}
+.boxer.jab.late,.boxer .delayed,.corner .delayed {animation-delay:.46s}
+@keyframes ring-jab {
+  20% {translate:var(--back) 0}
+  48% {translate:var(--toward) -4%;rotate:var(--tilt)}
+  100% {translate:0 0}
+}
+@keyframes ring-knock {0%,40% {translate:0 0}58% {translate:var(--back) -9%;rotate:calc(-1 * var(--tilt));filter:brightness(1.9)}}
+@keyframes ring-point {0%,32%{scale:0;opacity:0}44%{scale:1.5;opacity:1}100%{top:20%;opacity:0}}
+@media (prefers-reduced-motion:reduce) {
+  .boxer.jab,.boxer .recoil {animation:none}
+}
+
+/* 线索图上，每个封套是一张待核实的委托。 */
+.task-A .task-paper {background-color:#f2dca6;background-image:linear-gradient(#8059301a 1px,transparent 1px),linear-gradient(90deg,#8059301a 1px,transparent 1px);background-size:16px 16px}
+.task-A .desk-board {background:#8d6542;border:3px solid #513624;rotate:-.6deg}
+.task-A .desk-board button {position:relative;box-shadow:none;overflow:hidden;border-radius:2px}
+.task-A .desk-board button:not(.open,.danger,.flagged) {
+  background:linear-gradient(146deg,transparent 47%,#b77b51 48% 51%,transparent 52%) top right/51% 56% no-repeat,
+   linear-gradient(34deg,transparent 47%,#b77b51 48% 51%,transparent 52%) top left/51% 56% no-repeat,
+   linear-gradient(#ffe6ac,#d9a566);
+}
+.task-A .desk-board button:not(.open,.danger,.flagged)::after {content:'';position:absolute;inset:42% 40% 38%;border-radius:50%;background:#a33b35;box-shadow:0 1px #5f2732}
+.task-A .desk-board .flagged {background:#ffe3bb;color:#a92d36;border:2px solid #be4335}
+.task-A .desk-board .danger {background:#942934;color:white}
+
+/* 头目战把双方的两拍放在一起，播到哪一拍就点亮哪一格。 */
+.task-B .duel-order {display:flex;justify-content:center;align-items:center;gap:6px;min-height:23px}
+.task-B .duel-order span {color:#ffce74}
+.task-B .duel-order b {display:inline-block;width:4.5em;padding:1px 0;background:#4b354b;border-radius:4px;color:#ffe2c9}
+.task-B .duel-order b.playing {background:#ffdf65;color:#351c31}
+.task-B .duel-plan .listen {background:#b5e9ee}
+.task-B:has(.duel-plan) .book-voice div {min-height:5.4em;display:flex;align-items:center}
+.task-B:has(.duel-plan) .fight-scene {min-height:144px}
+.task-B:has(.duel-plan) #task-board {gap:5px}
+@container (max-height:590px) {
+  .task-B:has(.duel-plan) {gap:5px}
+  .task-B:has(.duel-plan) .book-voice div {font-size:12px;padding:5px 8px}
+  .task-B:has(.duel-plan) .book-voice img {width:15cqw}
+  .task-B:has(.duel-plan) .task-paper {margin-top:9px;padding-top:13px}
+  .task-B:has(.duel-plan) .task-tools button {padding:4px 0}
+  .task-B:has(.duel-plan) .fight-sign {font-size:11px;padding:2px 0}
+}

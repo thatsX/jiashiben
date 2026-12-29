@@ -37,7 +37,6 @@ function markAffinitySeen(charId, threshold) {
 let affinityQueue = [];
 let affinityCallback = null;
 let affinityCurrent = null;
-let affinityLineIdx = 0;
 
 function startAffinityFlow(stories, callback) {
   affinityQueue = stories.slice();
@@ -54,99 +53,7 @@ function nextAffinityStory() {
     return;
   }
   affinityCurrent = affinityQueue.shift();
-  affinityLineIdx = 0;
-  renderAffinityLine();
-}
-
-function renderAffinityLine() {
-  if (!affinityCurrent) return;
-
-  const { charId, story } = affinityCurrent;
-  const c = characters.find(x => x.id === charId);
-  const line = story.lines[affinityLineIdx];
-  const isLastLine = affinityLineIdx >= story.lines.length - 1;
-
-  const speaker = line.who;
-  const hasLeye = story.lines.some(l => l.who === '蕾叶');
-
-  // ★ 核心：获取当前要用的立绘文件名
-  // 如果 line.img 有值，就用这个；否则如果是心玖，默认用 kokono_2；其他角色用原 id
-  let charImgName = line.img || (charId === 'kokono' ? 'kokono_2' : charId);
-  // 蕾叶的立绘也可以变，同理
-  let leyeImgName = line.leyeImg || 'leye'; 
-
-  let portraitsHTML = '';
-
-  if (charId === 'leye') {
-    portraitsHTML = `
-      <div class="affinity-portrait center">
-        <img src="assets/chars_full/${charImgName}.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-        <div class="portrait-fallback">须贺蕾叶</div>
-      </div>
-    `;
-  } 
-  else if (hasLeye) {
-    let leyeClass = 'affinity-portrait left';
-    let charClass = 'affinity-portrait right';
-
-    if (speaker === '蕾叶') {
-      leyeClass += ' speaking';
-      charClass += ' dimmed';
-    } else if (speaker) { 
-      leyeClass += ' dimmed';
-      charClass += ' speaking';
-    } 
-
-    portraitsHTML = `
-      <div class="${leyeClass}">
-        <img src="assets/chars_full/${leyeImgName}.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-        <div class="portrait-fallback">须贺蕾叶</div>
-      </div>
-      <div class="${charClass}">
-        <img src="assets/chars_full/${charImgName}.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-        <div class="portrait-fallback">${c ? c.name : charId}</div>
-      </div>
-    `;
-  } 
-  else {
-    portraitsHTML = `
-      <div class="affinity-portrait center">
-        <img src="assets/chars_full/${charImgName}.png" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
-        <div class="portrait-fallback">${c ? c.name : charId}</div>
-      </div>
-    `;
-  }
-
-  let lineHTML;
-  if (line.who) {
-    lineHTML = `<p><span class="speaker">${line.who}：</span>${line.say}</p>`;
-  } else {
-    lineHTML = `<p style="color:#666">${line.text}</p>`;
-  }
-
-  const progressHTML = `<div class="affinity-progress">${affinityLineIdx + 1} / ${story.lines.length}</div>`;
-
-  showModal(`
-    <div class="affinity-scene">
-      ${portraitsHTML}
-    </div>
-    <div class="affinity-line">
-      ${lineHTML}
-    </div>
-    ${progressHTML}
-  `);
-
-  const btn = document.getElementById('modal-btn');
-  btn.style.display = 'block';
-  btn.textContent = isLastLine ? '完成' : '继续';
-  btn.onclick = () => {
-    if (isLastLine) {
-      finishAffinityStory();
-    } else {
-      affinityLineIdx++;
-      renderAffinityLine();
-    }
-  };
+  playCutscene(affinityScene(affinityCurrent.charId, affinityCurrent.story), finishAffinityStory);
 }
 
 function finishAffinityStory() {

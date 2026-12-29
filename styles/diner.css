@@ -1,0 +1,611 @@
+/* 家是本小饭馆。用同一套百分比坐标定位家具、人物和点击区域。 */
+:root {
+  --ink: #2e2a38;
+  --paper: #fffae8;
+  --red: #d93232;
+  --sun: #ffdf61;
+}
+
+body {
+  background-color: #f6eac9;
+  background-image: linear-gradient(#c67d491a 1px, transparent 1px),
+                    linear-gradient(90deg, #c67d491a 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+#app {
+  width: min(100%, clamp(460px, 68dvh, 640px));
+  height: 100dvh;
+  color: var(--ink);
+  box-shadow: 0 0 0 3px var(--ink), 10px 0 #bd915650;
+}
+#status-bar {
+  background: var(--paper);
+  padding: 7px 6px;
+  color: var(--ink);
+  align-items: center;
+  gap: 4px;
+  border-bottom: 2px solid var(--ink);
+}
+.stat {
+  flex: 1;
+  font-size: clamp(14px, 3.8vw, 17px);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.stat .label { color: #6f5c50; font-size: 11px; }
+.stat:first-child {
+  flex: 0 0 14%;
+  border-radius: 5px;
+  border: 2px solid;
+  background: #fff;
+  transform: rotate(-2deg);
+  box-shadow: 1px 2px var(--ink);
+}
+.stat:first-child .label { color: white; background: var(--red); }
+.stat.clickable {
+  color: #a92428;
+  padding: 3px 5px;
+  border: 1px dashed #d6745b;
+  background: #ffe4cf;
+  border-radius: 6px;
+}
+.stat.clickable:hover { background: #ffcfac; }
+#app.theme-mafia .stat { background: #16151f; }
+#tab-bar { background: var(--paper); gap: 4px; padding: 5px 5px 7px; border-color: var(--ink); }
+.tab {
+  color: var(--ink);
+  padding: 9px 1px;
+  border-radius: 5px;
+  font-size: 14px;
+}
+.tab.active {
+  background: var(--sun);
+  box-shadow: inset 0 0 0 2px var(--ink), 1px 2px var(--ink);
+  transform: rotate(-2deg);
+}
+.tab:not(.active):hover { background: #f9e3be; }
+
+#page-home { position: relative; overflow: auto; }
+.shop-report, .banquet-sheet, .home-bottom-bar { flex-shrink: 0; }
+.shop-report { background: #33497a; color: white; }
+.weekly-summary summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 3%;
+  font-size: clamp(11px, 3vw, 13px);
+  cursor: pointer;
+  list-style: none;
+}
+.weekly-summary summary::-webkit-details-marker { display: none; }
+.weekly-summary summary span:first-child { color: #ffe76c; }
+.summary-toggle::after { content: ' ▾'; }
+.weekly-summary[open] .summary-toggle::after { content: ' ▴'; }
+.scene-status-panel, .banquet-sheet > .card {
+  position: absolute;
+  z-index: 40;
+  left: 3%;
+  right: 3%;
+  max-height: 72%;
+  overflow: auto;
+  font-size: 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 10px 15px;
+  box-shadow: 3px 4px var(--ink);
+}
+.scene-status-panel .row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px dashed #94887175;
+}
+.scene-status-panel .value { font-weight: bold; }
+.scene-status-panel .row.warn { color: #974f00; }
+.scene-status-panel .row.danger { color: var(--red); }
+.banquet-sheet { background: #fff1aa; color: var(--ink); border-top: 2px solid; }
+.banquet-sheet > summary { padding: 6px 12px; font-size: 13px; cursor: pointer; }
+.banquet-sheet > .card { bottom: 95px; }
+.home-bottom-bar {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding: 9px 10px 12px;
+  border-top: 2px solid var(--ink);
+  background: var(--paper);
+}
+.home-bottom-bar button {
+  background: #fff;
+  padding: 11px 7px;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  box-shadow: 2px 3px var(--ink);
+  border-radius: 6px;
+  font-size: clamp(12px, 3.35vw, 15px);
+}
+.home-bottom-bar .schedule-shortcut { flex: 0 0 18%; background: #a3e6da; }
+.home-bottom-bar .scene-menu-btn { flex: 1; }
+.home-bottom-bar .settle-btn { flex: 1.75; color: #fff; background: var(--red); }
+.home-bottom-bar button:hover { filter: brightness(1.08); }
+.home-bottom-bar button:active { transform: translate(2px, 3px); box-shadow: none; }
+
+/* 红底黄字横幅、搪瓷钟和自家贴在后墙上的开业海报。 */
+#scene-restaurant, .cutscene-diner {
+  position: relative;
+  flex: 1;
+  min-height: 354px;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  background: conic-gradient(#f8ebcf 25%, #eedbbc 0 50%, #f8ebcf 0 75%, #eedbbc 0) 0 0 / 20% 13%;
+}
+.cutscene-diner { position: absolute; inset: 0; pointer-events: none; }
+.diner-wall {
+  position: absolute;
+  inset: 0 0 63%;
+  border-bottom: 4px solid #546976;
+  background:
+    linear-gradient(90deg, #80a7aa4a 1px, transparent 1px) 0 0 / 8.333% 100%,
+    linear-gradient(#80a7aa4a 1px, transparent 1px) 0 0 / 100% 16.666%,
+    linear-gradient(#edfffb 67%, #9acce0 67% 71%, #b0e0e6 71%);
+}
+.opening-banner {
+  position: absolute;
+  left: 18%;
+  top: 10%;
+  width: 63%;
+  transform: rotate(-1.5deg);
+  text-align: center;
+  font: 900 min(4.5cqw, 4.2cqh)/1.85 SimHei, "Microsoft YaHei", sans-serif;
+  letter-spacing: .18em;
+  text-indent: .18em;
+  white-space: nowrap;
+  color: #ffef57;
+  background: #da252e;
+  border: 2px solid #952531;
+  box-shadow: inset 0 0 0 1px #ff896c, 2px 3px #2840553b;
+  text-shadow: 1px 1px #871921;
+}
+.opening-banner::before, .opening-banner::after { content: '★'; font-size: .78em; margin: 0 .4em; }
+.wall-clock {
+  position: absolute;
+  width: min(10cqw, 9cqh);
+  aspect-ratio: 1;
+  top: 11%;
+  left: 4%;
+  border-radius: 50%;
+  border: 3px solid #335886;
+  box-shadow: 1px 2px #0004;
+  background: radial-gradient(circle, #d22 5%, #fffde7 6% 59%, transparent 60%),
+              repeating-conic-gradient(#423525 0 4deg, #fffde7 4deg 30deg);
+}
+.wall-clock::before, .wall-clock::after {
+  content: '';
+  position: absolute;
+  height: 36%;
+  width: 2px;
+  left: 48%;
+  bottom: 50%;
+  background: var(--ink);
+  transform-origin: bottom;
+  transform: rotate(20deg);
+}
+.wall-clock::after { height: 24%; transform: rotate(-75deg); }
+.wall-poster {
+  position: absolute;
+  top: 7%;
+  right: 2%;
+  z-index: 8;
+  width: min(15cqw, 15cqh);
+  padding: 2px;
+  border: 0;
+  background: white;
+  box-shadow: 1px 2px 3px #0005;
+  border-radius: 0;
+  transform: rotate(5deg);
+}
+.wall-poster::before {
+  content: '';
+  position: absolute;
+  width: 44%;
+  height: 20%;
+  top: -10%;
+  left: 25%;
+  background: #f1d199cb;
+  transform: rotate(-8deg);
+}
+.wall-poster img, .opening-print { display: block; width: 100%; }
+.wall-poster:hover { transform: rotate(0) scale(1.1); }
+.layer-tables, .layer-stations-front, .layer-chars, .layer-customers {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.layer-chars { z-index: 2; }
+.layer-stations-front { z-index: 3; }
+.layer-customers { z-index: 4; }
+.station {
+  position: absolute;
+  top: 27%;
+  width: 30%;
+  height: 14%;
+  background: none;
+  border: 0;
+  padding: 0;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.station img { display: block; width: 100%; height: 100%; filter: drop-shadow(2px 4px 0 #46271742); }
+.station.front img { width: 88%; margin: auto; }
+.station.front img, .station.wash img { margin-top: -3cqh; height: calc(100% + 3cqh); }
+.station-tag {
+  position: absolute;
+  top: 65%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-3deg);
+  padding: 3px 8px;
+  border: 2px solid #392b30;
+  border-radius: 4px;
+  box-shadow: 2px 2px #392b30;
+  background: #fff6c5;
+  font-size: clamp(13px, min(4.4cqw, 3.3cqh), 22px);
+  font-weight: 900;
+  line-height: 1.2;
+  color: #392b30;
+  white-space: nowrap;
+}
+.station:hover { background: none; filter: brightness(1.08); }
+.station:hover .station-tag { transform: translate(-50%, -55%) rotate(2deg); }
+.station:disabled { background: transparent; pointer-events: none; }
+
+/* 四张折叠小桌和八把塑料凳 */
+.diner-table, .diner-stool {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid #4a3540;
+  border-radius: 12%;
+  width: 19%;
+  height: 10%;
+  background: #f8c47f;
+  box-shadow: inset 0 3px #ffe4ac, 0 4px #c38760, 0 6px #4a3540, 2px 3.8cqh 0 -1px #714c4126;
+}
+.diner-table::after, .diner-stool::after {
+  content: '';
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 112%;
+  height: 2.8cqh;
+  border-inline: 1cqw solid #58494c;
+}
+.diner-stool {
+  width: 7.5%;
+  height: 4%;
+  border-radius: 50%;
+  background: #f7564c;
+  box-shadow: inset 0 2px #ff9976, 0 3px #942e2e, 0 5px #4a3540, 1px 3cqh 0 -1px #714c4126;
+}
+.diner-stool::after { border-color: #9b3336; top: 110%; height: 2cqh; }
+.chopsticks, .sauce {
+  position: absolute;
+  left: 38%;
+  top: -4%;
+  background: #fff7ee;
+  width: 17%;
+  height: 38%;
+  border: 1.5px solid #513733;
+  border-radius: 0 0 30% 30%;
+  box-shadow: 1px 2px #61343452;
+}
+.chopsticks::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 2px;
+  height: 90%;
+  background: #744124;
+  box-shadow: 3px 0 #744124, -3px 0 #744124;
+  transform: rotate(-8deg);
+}
+.sauce { left: 58%; top: 9%; width: 11%; height: 25%; background: #784436; border-radius: 28%; }
+.sauce::before {
+  content: '';
+  position: absolute;
+  top: -45%;
+  left: -15%;
+  width: 130%;
+  height: 50%;
+  background: #db2628;
+}
+.welcome-mat {
+  position: absolute;
+  bottom: -2%;
+  width: 32%;
+  left: 34%;
+  height: 8%;
+  background: #c43a35;
+  color: #ffe389;
+  outline: 1px solid #ffe389;
+  outline-offset: -4px;
+  font-weight: 900;
+  font-size: 3.2cqw;
+  letter-spacing: .16em;
+  text-align: center;
+  line-height: 6cqh;
+  transform: perspective(80px) rotateX(14deg);
+}
+
+/* 站位在 30%，画出的台面约在 28.6%。按人物宽度限制遮挡，原装前台的台面更低。 */
+#scene-restaurant .layer-chars .sprite {
+  --counter-offset: -1.4cqh;
+  --sprite-offset-y: min(3cqh, 7.2cqw + var(--counter-offset));
+  width: min(30cqw, 20cqh);
+  height: min(30cqw, 20cqh);
+}
+#scene-restaurant:not(.night-shift):has(.front[data-level="0"]) .layer-chars [data-job="front"] {
+  --counter-offset: .5cqh;
+}
+/* 同岗仍用单人的立绘尺寸，左侧稍靠后，只收窄体力条。 */
+#scene-restaurant .layer-chars .shared-station:not(.helper) {
+  --sprite-offset-y: min(1cqh, 4cqw + var(--counter-offset));
+}
+.layer-chars .shared-station .sprite-energy { left: 29%; right: 29%; }
+.layer-chars .sprite > img { object-position: center bottom; }
+.layer-chars .sprite-label { display: none; }
+.layer-chars .sprite:hover .sprite-label { display: block; bottom: 92%; }
+.layer-chars .sprite-energy {
+  bottom: calc(var(--sprite-offset-y) - 12.5cqh);
+  left: 20%;
+  right: 20%;
+  height: 6px;
+  border: 1px solid #382b32;
+  background: #433439;
+}
+.layer-chars .sprite-energy-fill { background: #75fa7d; }
+.layer-chars .tired-sprite .sprite-energy-fill { background: #ff8056; }
+#scene-restaurant .layer-chars .buyer {
+  --sprite-offset-y: 0px;
+}
+.layer-chars .buyer .sprite-energy { bottom: 0; }
+#scene-restaurant .customer-sprite {
+  --sprite-offset-y: 2cqh;
+  width: min(18cqw, 16cqh);
+  height: 15cqh;
+  opacity: 1;
+}
+.customer-sprite .sprite-label {
+  bottom: -12px;
+  padding: 0 5px;
+  line-height: 15px;
+  background: #352b39df;
+}
+.customer-sprite.has-story::after, .commission-tag {
+  content: '!';
+  position: absolute;
+  top: -3%;
+  right: 0;
+  padding: 1px 6px;
+  border-radius: 12px 12px 12px 2px;
+  font: 900 14px/1.2 sans-serif;
+  transform: rotate(9deg);
+  background: var(--sun);
+  border: 2px solid var(--ink);
+  color: #a41a24;
+}
+
+/* 所有顾客脚底对齐椅面。整个画框按短边缩放，肖像始终保留原比例。 */
+#scene-restaurant .layer-customers .customer-sprite {
+  width: min(21cqw, 16cqh);
+  height: min(23cqw, 15cqh);
+}
+.guest-art, .layer-customers .customer-sprite > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+}
+.guest-fringe path:last-child {
+  stroke: #fff6df;
+  stroke-width: 3.6;
+  opacity: .55;
+  fill: none;
+}
+.music-speaker {
+  position: absolute;
+  z-index: 6;
+  bottom: 2%;
+  left: 3%;
+  padding: 2px;
+  width: clamp(40px, 11cqw, 60px);
+  aspect-ratio: 1;
+  font-size: clamp(18px, 5cqw, 28px);
+  color: #ffdb69;
+  background: radial-gradient(circle, #282738 50%, #898484 51% 56%, #49485a 57%);
+  border: 2px solid #252334;
+  box-shadow: 2px 3px #292638;
+  transform: rotate(-6deg);
+}
+.music-speaker:hover { background-color: #392938; filter: brightness(1.3); }
+.music-speaker span { display: block; }
+.music-speaker.playing span { animation: musicPulse 1.2s ease-in-out infinite; }
+.music-speaker.tutorial-highlight { position: absolute !important; }
+
+.theme-mafia .home-bottom-bar, .theme-mafia .shop-report { background: #262339; }
+.theme-mafia .station-tag { color: #392b30; }
+.theme-mafia .opening-banner { color: #ffef57; }
+.theme-mafia .banquet-sheet { background: #453848; color: #fff; }
+#scene-restaurant.night-shift {
+  background: conic-gradient(#6c6374 25%, #605867 0 50%, #6c6374 0 75%, #605867 0) 0 0 / 20% 13%;
+}
+.night-shift .diner-wall {
+  background-color: #676581;
+  background-blend-mode: multiply;
+}
+.night-shift .opening-banner {
+  background: #46223c;
+  color: #ffef98;
+  border-color: #ff767d;
+  box-shadow: 0 0 12px #fa795c;
+}
+.night-shift .diner-table { background: #d39774; box-shadow: inset 0 3px #ffc38a, 0 4px #734c44, 0 6px #342e42; }
+.night-shift .a-stand { top: 97%; left: 26%; width: min(12cqw, 8cqh); height: 11cqh; }
+.night-shift .commission-tag { top: -8%; right: -6%; color: #4a231e; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) {
+  .music-speaker.playing span { animation: none; }
+  #scene-restaurant .sprite { transition: none; }
+}
+
+/* 排班表在矮屏也能看到第五位的岗位和关闭按钮。 */
+#modal-box:has(.schedule-row) {
+  background: repeating-linear-gradient(0deg, #945a2610 0 1px, transparent 1px 24px) var(--paper);
+  border-radius: 4px;
+  box-shadow: 4px 4px var(--ink);
+}
+.schedule-row { border-color: #a99076; border-radius: 4px; }
+.schedule-row select { background: #fff5c4; border: 2px solid var(--ink); font-weight: bold; }
+#modal-box:has(.schedule-row) #modal-btn { position: sticky; bottom: 0; }
+@media (max-height: 700px) {
+  #modal-box:has(.schedule-row) { padding: 10px; }
+  .schedule-row { margin-bottom: 4px; padding: 4px 7px; line-height: 1.4; }
+}
+
+/* 菜牌、黑板、上菜和设备等级由当周状态控制。 */
+.dish-slats {
+  position: absolute;
+  top: 39%;
+  left: 33.5%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: .45cqw;
+}
+.rack-1 { left: 66.5%; }
+.dish-slats i {
+  writing-mode: vertical-rl;
+  padding: 3px 1px;
+  border: 1px solid #734332;
+  border-top: 3px solid #bd3232;
+  color: #5a3023;
+  background: #ffdea3;
+  box-shadow: 1px 2px #47333955;
+  font: 900 clamp(9px, min(2.45cqw, 2.28cqh), 14px)/1.1 KaiTi, serif;
+  letter-spacing: 1px;
+  max-height: 14cqh;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform: rotate(3deg);
+}
+.dish-slats i:nth-child(2) { transform: rotate(-4deg); }
+.night-shift .dish-slats i { background: #342439; color: #ffd683; border-color: #d1895c; }
+.lantern {
+  position: absolute;
+  top: 42%;
+  left: 1%;
+  width: min(7cqw,6cqh);
+  height: 20%;
+  border-radius: 45%;
+  background: repeating-linear-gradient(90deg, #e13423 0 17%, #b02220 17% 22%);
+  border-block: 3px solid #694129;
+  box-shadow: 0 0 9px #ffa825;
+}
+.lantern::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 42%;
+  width: 16%;
+  height: 51%;
+  background: #e59b1b;
+}
+.lantern.right { left: auto; right: 1%; }
+.diner-notice {
+  position: absolute;
+  z-index: 1;
+  bottom: 1.6%;
+  right: 3%;
+  padding: 3px;
+  width: 26%;
+  height: 11%;
+  color: #ffda6b;
+  background: #334c42;
+  border: 3px solid #a36545;
+  box-shadow: 0 0 0 1px #523327, 2px 3px #52332799;
+  transform: rotate(3deg);
+  border-radius: 2px;
+  font: 700 clamp(11px,min(3.2cqw,2.9cqh),17px)/1.4 KaiTi, sans-serif;
+}
+.diner-notice span {
+  display: block;
+  font-size: .87em;
+  color: #fff;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.diner-notice:hover { background: #426257; transform: rotate(0); }
+.rainy .diner-wall { filter: saturate(.75) brightness(.94); }
+.rainy .welcome-mat { background: #54657d; }
+.rainy .diner-notice { background: #304967; }
+#scene-restaurant .equipment-stars {
+  position: absolute;
+  bottom: 4%;
+  right: 1%;
+  padding: 1px 3px;
+  background: #a62925;
+  color: #ffdf4a;
+  box-shadow: 1px 1px #472626;
+  font-size: clamp(9px, min(2.5cqw,1.9cqh), 14px);
+  line-height: 1.1;
+  transform: rotate(-4deg);
+}
+#scene-restaurant .station:not(.staffed) .equipment-stars { top: 1%; bottom: auto; }
+.serving {
+  --food: #fffdf1;
+  display: none;
+  position: absolute;
+  top: 49%;
+  left: 10%;
+  width: 36%;
+  height: 33%;
+  border: 1.5px solid #453033;
+  border-radius: 25% 25% 50% 50%;
+  background: #f9ffff;
+  box-shadow: inset 0 -3px #5272a5, 1px 2px #6a443650;
+}
+.serving:last-child { left: 54%; }
+.serving[data-dish]:not([data-dish=""]) { display: block; }
+.serving[data-kind="汤"], .serving[data-dish="ramen"], .serving[data-dish="tonkotsu"] { --food: #cb7e32; }
+.serving[data-kind="小菜"] { --food: #94b846; }
+.serving[data-kind="甜点"] { --food: #ff9db5; }
+.serving[data-dish^="curry"], .serving[data-dish="congyou"] { --food: #edb45b; }
+.serving::before {
+  content: '';
+  position: absolute;
+  inset: -33% -5% 45%;
+  border: 1px solid #63443c;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 68% 42%, #549341 0 12%, transparent 13%), var(--food);
+}
+.serving::after {
+  content: '〰';
+  position: absolute;
+  left: 20%;
+  bottom: 135%;
+  color: #fff;
+  font: bold 2.8cqw/1 sans-serif;
+  transform: rotate(90deg);
+  animation: steam 2s ease-in-out infinite;
+}
+@keyframes steam {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
+  to { bottom: 200%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .serving::after { animation: none; }
+}

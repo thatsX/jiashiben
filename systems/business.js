@@ -9,23 +9,34 @@ function combineRestaurantBonus(mults) {
   return Math.max(0, 1 + sum);
 }
 
-function getPositionEnergyMultiplier(taskId) {
-  const inPosition = characters.filter(c => c.current.task === taskId);
-  if (inPosition.length < 2) return 1;
+function getWorkShop(shopId) {
+  return SHOPS.find(shop => shop.id === shopId) || MAFIA_SHOPS.find(shop => shop.id === shopId);
+}
 
-  if (taskId === 'kitchen' || taskId === 'wash' || taskId === 'front') {
-    return 2 / 3;
-  }
-  if (taskId === 'buy') {
-    return 1 / 3;
-  }
-  return 1;
+function getRestaurantReadiness() {
+  const staffed = new Set(characters.filter(c => !isExhausted(c)).map(c => c.current.task));
+  const missingStations = ['kitchen', 'wash', 'front']
+    .filter(task => !staffed.has(task))
+    .map(task => TASKS.find(item => item.id === task).name);
+  const hasMenu = state.menu.length > 0;
+
+  return { isOpen: missingStations.length === 0 && hasMenu, missingStations, hasMenu };
+}
+
+function forecastPurchasing() {
+  const buyers = characters.filter(c => c.current.task === 'buy' && !isExhausted(c));
+  const weeks = buyers.length > 0 ? 0 : state.purchaseWeeks + 1;
+  const lastBonus = buyers.length > 0
+    ? Math.min(...buyers.map(c => getEffectivePositionBonus(c, 'buy')))
+    : state.lastPurchaseMul;
+  const costMultiplier = 1 + (weeks >= CONFIG.purchaseGraceWeeks ? CONFIG.purchasePenalty : lastBonus);
+  return { weeks, lastBonus, costMultiplier };
 }
 
 // ============================================================
 //   岗位承载力
 // ============================================================
-function getStationCapacity(stationId) {
+function getStationCapacity(stationId, upgradeLv = state.stationUpgrades[stationId] || 0) {
   const chars = characters.filter(c =>
     c.current.task === stationId && !isExhausted(c)
   );
@@ -39,7 +50,6 @@ function getStationCapacity(stationId) {
   });
 
   // 设备升级加成
-  const upgradeLv = state.stationUpgrades[stationId] || 0;
   total *= (1 + upgradeLv * 0.3);
 
   return Math.round(total);
@@ -48,30 +58,19 @@ function getStationCapacity(stationId) {
 // ============================================================
 //   经营计算
 // ============================================================
-function calculateBusiness(restaurantOpen) {
+function calculateBusiness(restaurantOpen, purchaseMul = forecastPurchasing().costMultiplier) {
+  const event = state.seasonalEvent;
+  const fixedMultiplier = event?.type === 'fixed' ? 1 + event.value : 1;
+  const fixedCost = (CONFIG.rent + CONFIG.utility + state.loan * CONFIG.loanRate) * fixedMultiplier;
+  const familyCost = CONFIG.familyCost * purchaseMul;
+  const workIncome = characters.reduce((total, character) => {
+    if (character.current.task !== 'work' || isExhausted(character)) return total;
+    const shop = getWorkShop(character.current.workShop);
+    return shop ? total + shop.baseWage * getEffectiveWorkMultiplier(character) : total;
+  }, 0);
+
   // ============ 未营业 ============
   if (!restaurantOpen) {
-    const fixedCost = CONFIG.rent + CONFIG.utility + state.loan * CONFIG.loanRate;
-
-    let purchaseMul;
-    if (state.purchaseWeeks >= CONFIG.purchaseGraceWeeks) {
-      purchaseMul = 1 + CONFIG.purchasePenalty;
-    } else {
-      purchaseMul = 1 + state.lastPurchaseMul;
-    }
-    const familyCost = CONFIG.familyCost * purchaseMul;
-
-    let workIncome = 0;
-    characters.forEach(c => {
-      if (c.current.task === 'work' && c.current.workShop && !isExhausted(c)) {
-      let shop = SHOPS.find(s => s.id === c.current.workShop);
-      if (!shop && typeof MAFIA_SHOPS !== 'undefined') {
-        shop = MAFIA_SHOPS.find(s => s.id === c.current.workShop);
-      }
-        if (shop) workIncome += shop.baseWage * getEffectiveWorkMultiplier(c);
-      }
-    });
-
     const profit = -fixedCost;
     const cashChange = profit - familyCost + workIncome;
 
@@ -122,10 +121,8 @@ function calculateBusiness(restaurantOpen) {
   const tempPrice   = state.tempUnitPriceBonus || 0;
 
   // 季节事件：客流
-  let eventTraffic = 0;
-  if (state.seasonalEvent && state.seasonalEvent.type === 'traffic') {
-    eventTraffic = state.seasonalEvent.value;
-  }
+  const eventTraffic = event?.type === 'traffic' ? event.value : 0;
+  const renovation = fitBonus();
 
   // 客流
   let traffic = CONFIG.baseTraffic;
@@ -136,6 +133,7 @@ function calculateBusiness(restaurantOpen) {
   traffic *= musicMul;
   traffic *= (1 + tempTraffic);
   traffic *= (1 + eventTraffic);
+  traffic *= (1 + renovation.traffic / 100);
 
   // ============ 承载力检查（超载扣营收）============
   const capKitchen = getStationCapacity('kitchen');
@@ -154,6 +152,8 @@ function calculateBusiness(restaurantOpen) {
     if (overloadRatio > 0.5) overloadPenalty = 0.30;
     else if (overloadRatio > 0.2) overloadPenalty = 0.15;
     else overloadPenalty = 0.05;
+    // 只减免超载造成的营收损失，不改变实际承载力或口碑罚分。
+    overloadPenalty *= 1 - renovation.relief / 100;
 
     if (capKitchen === capBottleneck) overloadedStation = '后厨';
     else if (capWash === capBottleneck) overloadedStation = '洗碗';
@@ -161,7 +161,7 @@ function calculateBusiness(restaurantOpen) {
   }
 
   // 客单价
-  const unitPrice = avgPrice * frontMul * menuPriceCoeff * (1 + tempPrice);
+  const unitPrice = avgPrice * frontMul * menuPriceCoeff * (1 + tempPrice) * (1 + renovation.priceUp / 100);
 
   // 营业额（超载扣减直接作用在营收上）
   const revenue = traffic * unitPrice * (1 - overloadPenalty);
@@ -172,42 +172,16 @@ function calculateBusiness(restaurantOpen) {
       / menuRecipes.reduce((s, r) => s + r.price, 0)
     : 0;
 
-  // 采购倍率
-  let purchaseMul;
-  if (state.purchaseWeeks >= CONFIG.purchaseGraceWeeks) {
-    purchaseMul = 1 + CONFIG.purchasePenalty;
-  } else {
-    purchaseMul = 1 + state.lastPurchaseMul;
-  }
-
   // 季节事件：食材成本
-  let eventCost = 0;
-  if (state.seasonalEvent && state.seasonalEvent.type === 'cost') {
-    eventCost = state.seasonalEvent.value;
-  }
+  const eventCost = event?.type === 'cost' ? event.value : 0;
 
   const foodCost = revenue * avgCostRate * purchaseMul * (1 + eventCost);
-
-  const fixedCost = CONFIG.rent + CONFIG.utility + state.loan * CONFIG.loanRate;
-  const familyCost = CONFIG.familyCost * purchaseMul;
-
-  let workIncome = 0;
-  characters.forEach(c => {
-    if (c.current.task === 'work' && c.current.workShop && !isExhausted(c)) {
-      // ★ 修改这里：找不到日常商店，就去极道商店找
-      let shop = SHOPS.find(s => s.id === c.current.workShop);
-      if (!shop && typeof MAFIA_SHOPS !== 'undefined') {
-        shop = MAFIA_SHOPS.find(s => s.id === c.current.workShop);
-      }
-      if (shop) workIncome += shop.baseWage * getEffectiveWorkMultiplier(c);
-    }
-  });
 
   const profit = revenue - foodCost - fixedCost;
   const cashChange = profit - familyCost + workIncome;
 
   return {
-    traffic, unitPrice, revenue,
+    traffic, unitPrice, revenue, renovation,
     foodCost, fixedCost, familyCost,
     workIncome, profit, cashChange,
     purchaseMul, kitchenMul, washMul, frontMul,

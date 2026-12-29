@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../">
+<title>家是本 · 小人动作试映</title>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/scenes.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/diner.css">
+<link rel="stylesheet" href="styles/living-room.css">
+<link rel="stylesheet" href="styles/motion.css">
+<link rel="stylesheet" href="styles/renovation.css">
+<link rel="stylesheet" href="styles/decor.css">
+<link rel="stylesheet" href="styles/furniture.css">
+<style>
+#app { overflow: auto; }
+header { padding: 16px 12px 10px; border-bottom: 2px solid; background: var(--paper); }
+header h1 { font-size: 19px; transform: rotate(-1deg); margin: 0 0 16px; }
+nav { display: flex; gap: 6px; }
+nav button { flex: 1; background: white; border: 2px solid; color: var(--ink); padding: 7px 0; }
+nav [aria-pressed="true"] { background: var(--sun); transform: rotate(-3deg); box-shadow: 2px 2px var(--ink); }
+#again { float: right; font-size: 14px; padding: 5px 12px; position: relative; z-index: 1; }
+#again[hidden] { display: none; }
+#try-fit { float: right; position: relative; font-size: 14px; padding: 5px 10px; margin-right: 6px; background: #ade1cd; z-index: 1; }
+@media (max-width: 399px) { header h1 { font-size: 15px; line-height: 26px; } #again, #try-fit { padding: 4px 6px; font-size: 12px; } }
+#page-home.active { flex: 1 0 clamp(450px, 72dvh, 830px); }
+#page-family { padding: 14px 8px; }
+#page-family.preview-bedroom { background: #1a1a24; }
+#page-family .living-heading, #page-family .family-status-list, #page-family .family-list-title,
+#page-family h3 ~ h3, #page-home > :not(#scene-restaurant) { display: none; }
+#page-family [inert], #page-family [inert] * { pointer-events: none !important; }
+footer { padding: 12px; font-size: 13px; line-height: 1.75; }
+</style>
+</head>
+<body>
+<main id="app">
+  <header>
+    <button id="again" type="button">换一班</button>
+    <button id="try-fit" type="button">试装修</button>
+    <h1>家是本 · 小人动作试映</h1>
+    <nav>
+      <button data-mode="day">营业</button>
+      <button data-mode="vacant">空岗</button>
+      <button data-mode="home">在家</button>
+      <button data-mode="night">夜班</button>
+      <button data-mode="sleep">睡觉</button>
+    </nav>
+  </header>
+  <section id="page-home" class="page" inert></section>
+  <section id="page-family" class="page"></section>
+  <div hidden><span id="stat-week"></span><span id="stat-cash"></span><span id="stat-loan"></span><span id="stat-profit"></span></div>
+  <footer>
+    <label>设备试映
+      <select id="demo-level">
+        <option value="" disabled selected>切换等级</option>
+        <option value="0">原装</option><option value="1">一级</option>
+        <option value="2">二级</option><option value="3">三级</option>
+      </select>
+    </label>
+    <label><input type="checkbox" id="demo-pairs">双人后厨和洗碗</label>
+    <div>仅临时体验，不读写游戏存档。</div>
+  </footer>
+  <div id="modal"><div id="modal-box"><div id="modal-text"></div><button id="modal-btn">关闭</button></div></div>
+</main>
+<script src="data/config.js"></script>
+<script src="data/characters.js"></script>
+<script src="data/scenes.js"></script>
+<script src="data/tasks.js"></script>
+<script src="data/recipes.js"></script>
+<script src="data/shops.js"></script>
+<script src="data/customers.js"></script>
+<script src="data/music.js"></script>
+<script src="data/opening.js"></script>
+<script src="data/loan.js"></script>
+<script src="data/bankrupt.js"></script>
+<script src="data/success.js"></script>
+<script src="data/tutorial.js"></script>
+<script src="data/milestones.js"></script>
+<script src="data/events.js"></script>
+<script src="data/mafia.js"></script>
+<script src="data/mafia_dialogues.js"></script>
+<script src="data/mafia_recipes.js"></script>
+<script src="story/story.js"></script>
+<script src="story/wishes.js"></script>
+<script src="story/affinity.js"></script>
+<script src="core/utils.js"></script>
+<script src="systems/renovation.js"></script>
+<script src="systems/furniture.js"></script>
+<script src="systems/wishes.js"></script>
+<script src="core/state.js"></script>
+<script src="core/energy.js"></script>
+<script src="core/audio.js"></script>
+<script src="core/preloader.js"></script>
+<script src="systems/position.js"></script>
+<script src="systems/affinity.js"></script>
+<script src="systems/recipe.js"></script>
+<script src="systems/business.js"></script>
+<script src="systems/character.js"></script>
+<script src="systems/customer.js"></script>
+<script src="systems/learn.js"></script>
+<script src="systems/cutscene.js"></script>
+<script src="systems/loan.js"></script>
+<script src="systems/banquet.js"></script>
+<script src="systems/tutorial.js"></script>
+<script src="systems/night.js"></script>
+<script src="systems/minigame.js"></script>
+<script src="systems/settlement.js"></script>
+<script src="systems/save.js"></script>
+<script src="systems/mafia.js"></script>
+<script src="ui/modal.js"></script>
+<script src="ui/nav.js"></script>
+<script src="ui/guest-art.js"></script>
+<script src="ui/motion.js"></script>
+<script src="ui/equipment.js"></script>
+<script src="ui/decor.js"></script>
+<script src="ui/exchange.js"></script>
+<script src="ui/home.js"></script>
+<script src="ui/family.js"></script>
+<script src="ui/furniture-art.js"></script>
+<script src="ui/furniture.js"></script>
+<script src="ui/wishes.js"></script>
+<script src="ui/menu.js"></script>
+<script src="ui/shop.js"></script>
+<script src="ui/ledger.js"></script>
+<script>
+// 共用正式游戏的渲染函数，不加载游戏入口和存档。
+const again = document.getElementById('again');
+const diner = document.getElementById('page-home');
+const room = document.getElementById('page-family');
+let mode = 'day';
+let rotation = 0;
+let nightOut = false;
+function preview(next) {
+  mode = next;
+  const home = mode === 'home' || mode === 'sleep';
+  document.getElementById('try-fit').textContent = mode === 'home' ? '试家具' : '试装修';
+  document.querySelectorAll('nav button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === mode));
+  again.hidden = mode === 'vacant';
+  again.textContent = mode === 'sleep' ? (nightOut ? '全员休息' : '安排夜班') : home ? '换个动作' : '换一班';
+  diner.classList.toggle('active', !home);
+  room.classList.toggle('active', home);
+  room.classList.toggle('preview-bedroom', mode === 'sleep');
+  room.classList.toggle('theme-mafia', mode === 'sleep');
+  diner.replaceChildren();
+  room.replaceChildren();
+  ensureNightState();
+  state.night.active = mode === 'night' || mode === 'sleep';
+  state.night.assignments = {};
+  state.customers = [];
+  if (mode === 'day') {
+    // 在相邻的座位上对照原图与手绘客人。换班时轮换另一组。
+    const guests = rotation % 2
+      ? ['critic', 'youtuber', 'master', 'golden', 'zhulaoban', 'cat', 'banquet_client', 'bassist']
+      : ['worker', 'bassist', 'student', 'anon', 'granny', 'dounai', 'kid', 'zaojie'];
+    state.customers = guests.map((id, i) => {
+      const template = id === 'banquet_client' ? getBanquetCustomerTemplate(1) : CUSTOMERS.find(c => c.id === id);
+      const guest = createCustomerFromTemplate(template, template.type === 'special');
+      return { ...guest, phase: 'seated', position: CHAIRS[i], chairId: CHAIRS[i].id };
+    });
+  }
+  const jobs = mode === 'day' && document.getElementById('demo-pairs').checked
+    ? ['front', 'wash', 'kitchen', 'wash', 'kitchen']
+    : ['front', 'wash', 'kitchen', 'buy'];
+  characters.forEach((c, i) => {
+    const job = jobs[(i + rotation) % characters.length];
+    c.current.task = mode === 'day' && job ? job : 'rest';
+    c.current.energy = mode === 'day' && i === 2 ? 15 : c.traits.energyMax;
+    if (mode === 'night' && job) state.night.assignments[job] = c.id;
+  });
+  if (mode === 'sleep' && nightOut) state.night.assignments = { front: 'kokono', buy: 'chisato' };
+  if (home) {
+    initHomePositions();
+    renderFamily();
+    room.querySelectorAll('.at-home, .status-card, .living-heading').forEach(node => node.inert = true);
+    if (mode === 'home') {
+      document.getElementById('home-note').textContent = '点右上角试家具，或点茶几分东西。';
+    }
+  } else {
+    updateWorkPositions();
+    renderHome();
+  }
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => preview(b.dataset.mode));
+again.onclick = () => {
+  if (mode === 'home') tickHomeChars(Infinity);
+  else if (mode === 'sleep') { nightOut = !nightOut; preview(mode); }
+  else { rotation++; preview(mode); }
+};
+// 试映专用资金，足够买完所有款式和设备。正式游戏仍按原始现金开局。
+state.cash = 400000;
+const demoLevel = document.getElementById('demo-level');
+document.getElementById('demo-pairs').onchange = () => preview('day');
+demoLevel.onchange = () => {
+  if (demoLevel.value === '') return;
+  for (const id of Object.keys(STATION_SPOTS)) state.stationUpgrades[id] = Number(demoLevel.value);
+  preview(mode === 'vacant' ? mode : 'day');
+};
+document.getElementById('try-fit').onclick = () => {
+  if (mode === 'home') return openFurnitureShop();
+  demoLevel.value = '';
+  preview('day');
+  openEquipExchange('room');
+};
+document.getElementById('modal-btn').addEventListener('click', () => {
+  if (mode === 'day') renderHome();
+  if (mode === 'home') room.querySelectorAll('.at-home, .status-card, .living-heading').forEach(node => node.inert = true);
+});
+preview('day');
+setInterval(() => { if (mode === 'home' && !document.getElementById('modal').classList.contains('show')) tickHomeChars(400); }, 400);
+</script>
+</body>
+</html>

@@ -13,10 +13,7 @@ const NIGHT_STATIONS = [
 ];
 
 // ★ 委托人位置池（8 格，2 行 4 列，避免重叠）
-const NIGHT_COMMISSION_SPOTS = [
-  { x: 15, y: 62 }, { x: 38, y: 62 }, { x: 62, y: 62 }, { x: 85, y: 62 },
-  { x: 15, y: 84 }, { x: 38, y: 84 }, { x: 62, y: 84 }, { x: 85, y: 84 },
-];
+const NIGHT_COMMISSION_SPOTS = CHAIRS.map(({ x, y }) => ({ x, y }));
 
 // ★ 委托人立绘池
 const COMMISSION_SPRITE_POOL = ['dolphin','bad_kid',"rikki"];
@@ -97,10 +94,10 @@ function beginNight() {
         : [{ text: '老爹派的警察来了，有意想不到的人解决了问题。' }];
 
       if (typeof playCutscene === 'function') {
-        playCutscene({ lines: script }, () => {
+        startQuestActivity('D', () => playCutscene({ lines: script }, () => {
           alert('【宁月】震慑了警察，今晚的突发状况解决了。夜间经营提前结束。');
           finishNight();
-        });
+        }));
       } else {
         finishNight();
       }
@@ -124,12 +121,8 @@ function beginNight() {
   state.night.commissions = [];
   state.night.talkedChars = [];
 
-  closeModal();
-  // ★ 关键：立刻重绘 home，让背后的普通客人图层被清空
-  if (typeof renderPage === 'function') renderPage('home');
-
-  // 短暂延迟再弹排班窗，避免 closeModal 和 showModal 撞在一起
-  setTimeout(() => openNightAssign(), 30);
+  renderCurrentPage();
+  openNightAssign();
 }
 
 function skipNight() {
@@ -193,7 +186,7 @@ function onNightAssignChange(station, charId) {
 
 function confirmNightAssign() {
   state.night.phase = 'menu';
-  if (typeof renderPage === 'function') renderPage('home');
+  renderCurrentPage();
   openNightMenu();
 }
 
@@ -216,6 +209,13 @@ function isMafiaRecipeUnlocked(recipe, charId) {
   const owner = charId || recipe.owner;
   const counts = (state.mafiaCharWorkCount || {})[owner] || {};
   return (counts[recipe.unlock.shopId] || 0) >= recipe.unlock.count;
+}
+
+function canStartFamilyMeeting() {
+  const quest = MAFIA_QUESTS[state.mafiaQuestIdx];
+  if (!state.isMafia || quest?.id !== 'E' || quest.current >= quest.target) return false;
+  const assigned = Object.values(state.night.assignments);
+  return assigned.includes('leye') && !assigned.includes('kokono');
 }
 
 function openNightMenu() {
@@ -251,7 +251,7 @@ function openNightMenu() {
     return `<div style="margin-bottom:14px"><b>${s.label} · ${c.name}</b>${cards}</div>`;
   }).join('');
 
-  const empty = state.night.selectedRecipes.length === 0;
+  const canContinue = state.night.selectedRecipes.length > 0 || canStartFamilyMeeting();
 
   showModal(`
     <h3>🌙 今夜菜单</h3>
@@ -260,7 +260,7 @@ function openNightMenu() {
     </p>
     ${sections || '<p style="text-align:center;color:#888;padding:20px 0">今晚没有可挂的菜谱。</p>'}
     <button style="width:100%;margin-top:12px;background:#b8860b;color:#000" onclick="confirmNightMenu()">
-      ${empty ? '菜单为空 · 结束今晚' : '确认菜单'}
+      ${canContinue ? '确认菜单' : '菜单为空 · 结束今晚'}
     </button>
   `);
   document.getElementById('modal-btn').style.display = 'none';
@@ -274,7 +274,8 @@ function toggleNightRecipe(rid) {
 }
 
 function confirmNightMenu() {
-  if (state.night.selectedRecipes.length === 0) {
+  const hasFamilyMeeting = canStartFamilyMeeting();
+  if (state.night.selectedRecipes.length === 0 && !hasFamilyMeeting) {
     showModal(`
       <p style="text-align:center;padding:20px 0;font-size:14px">今晚没有可接的事务。</p>
       <button style="width:100%" onclick="closeModal(); finishNight()">结束今晚</button>
@@ -284,40 +285,29 @@ function confirmNightMenu() {
   }
 
   state.night.commissions = generateNightCommissions();
-  // ★ 任务 E 特殊判定：注入心玖委托人
-  if (state.isMafia && typeof MAFIA_QUESTS !== 'undefined') {
-    const q = MAFIA_QUESTS[state.mafiaQuestIdx];
-    if (q && q.id === 'E' && q.current < q.target) {
-      const a = state.night.assignments;
-      const leyeIn = Object.values(a).includes('leye');
-      const kokonoIn = Object.values(a).includes('kokono');
-      
-      if (leyeIn && !kokonoIn) {
-        // 强行插入一个心玖的特殊委托
-        state.night.commissions.push({
-          id: 'nc_special_kokono',
-          fromRecipe: 'special_kokono',
-          title: '家庭会议',
-          desc: '心玖抱臂站在门口，手里拿着一本厚厚的家训。',
-          assignee: 'leye', // 由蕾叶接取
-          successRate: 1,
-          income: 0,
-          energyCost: 0,
-          failPenalty: { reputationDelta: 0, energyPenalty: 0, moneyPenalty: 0 },
-          status: 'pending',
-          leftTrace: false,
-          _spriteId: 'kokono', // 用角色立绘，如果 assets/customers 里没有心玖，等会儿加个兜底
-          _pos: { x: 50, y: 70 }, // 站中间
-          isQuestE: true
-        });
-      }
-    }
+  if (hasFamilyMeeting) {
+    state.night.commissions.push({
+      id: 'nc_special_kokono',
+      fromRecipe: 'special_kokono',
+      title: '家庭会议',
+      desc: '心玖抱臂站在门口，手里拿着一本厚厚的家训。',
+      assignee: 'leye',
+      successRate: 1,
+      income: 0,
+      energyCost: 0,
+      failPenalty: { reputationDelta: 0, energyPenalty: 0, moneyPenalty: 0 },
+      status: 'pending',
+      leftTrace: false,
+      _spriteId: 'kokono',
+      _pos: { x: 50, y: 70 },
+      isQuestE: true
+    });
   }
 
   state.night.phase = 'taking';
 
   closeModal();
-  if (typeof renderPage === 'function') renderPage('home');
+  renderCurrentPage();
 }
 
 // ============================================================
@@ -442,16 +432,12 @@ function renderNightCommissions() {
   const pending = state.night.commissions.filter(c => c.status === 'pending');
   layer.innerHTML = pending.map(c => {
     const pos = c._pos || { x: 50, y: 70 };
-    const spriteId = c._spriteId || 'worker';
+    const spriteId = c._spriteId || COMMISSION_SPRITE_POOL[0];
     return `
       <div class="sprite customer-sprite"
            style="left:${pos.x}%;top:${pos.y}%;pointer-events:auto;cursor:pointer;"
            onclick="openCommissionDetail('${c.id}')">
-        <div style="position:absolute;top:-26px;left:50%;transform:translateX(-50%);
-                    background:#b8860b;color:#fff;border:2px solid #000;border-radius:8px;
-                    padding:2px 8px;font-size:11px;font-weight:bold;white-space:nowrap;
-                    box-shadow:0 2px 6px rgba(0,0,0,0.35);
-                    animation:musicPulse 1.2s ease-in-out infinite;">委托</div>
+        <div class="commission-tag">委托</div>
         <img src="assets/customers/${spriteId}.png"
              onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
         <div class="sprite-fallback" style="display:none;">
@@ -475,7 +461,7 @@ function openCommissionDetail(uid) {
   // ★ 任务 E 拦截，直接启动小游戏
   if (c.isQuestE) {
     closeModal();
-    mgFinishCallback = function(win) {
+    startKokonoMinigame((win, reputationGain) => {
       // 标记委托完成
       c.status = 'accepted';
       
@@ -483,8 +469,8 @@ function openCommissionDetail(uid) {
       if (typeof MAFIA_QUESTS !== 'undefined') {
         const q = MAFIA_QUESTS[state.mafiaQuestIdx];
         if (q && q.id === 'E') {
-          q.current = q.target; // 强制达成，下周结算推进
-          state.mafiaRep += win ? 120 : 100;
+          q.current = q.target;
+          state.mafiaRep += reputationGain;
           state.mafiaQuestIdx++;
           if (state.mafiaQuestIdx < MAFIA_QUESTS.length) {
             const nextQ = MAFIA_QUESTS[state.mafiaQuestIdx];
@@ -508,16 +494,7 @@ function openCommissionDetail(uid) {
       } else {
         afterCommissionHandled();
       }
-    };
-    
-    // 需要引入小游戏脚本并启动
-    if (typeof startKokonoMinigame === 'function') {
-      startKokonoMinigame(mgFinishCallback);
-    } else {
-      alert('小游戏模块未加载！');
-      c.status = 'accepted';
-      afterCommissionHandled();
-    }
+    });
     return;
   }
 
@@ -559,7 +536,8 @@ function acceptCommission(uid) {
   const assignee = characters.find(x => x.id === c.assignee);
   if (!assignee || assignee.current.energy < c.energyCost) return;
 
-  assignee.current.energy = Math.max(0, assignee.current.energy - c.energyCost);
+  const before = assignee.current.energy;
+  assignee.current.energy = Math.max(0, before - c.energyCost);
 
   // ★ 任务 A/B/C 的进度判定
   if (state.isMafia && typeof MAFIA_QUESTS !== 'undefined') {
@@ -620,6 +598,8 @@ function acceptCommission(uid) {
       <button style="width:100%" onclick="closeModal(); afterCommissionHandled()">好的</button>
     `);
   }
+  if (before > 0 && isExhausted(assignee)) c.collapsed = true;
+  else if (before >= 20 && isTired(assignee)) c.tired = true;
   document.getElementById('modal-btn').style.display = 'none';
   renderStatus();
 }
@@ -634,21 +614,27 @@ function rejectCommission(uid) {
 }
 
 function afterCommissionHandled() {
-  if (typeof renderPage === 'function') renderPage('home');
+  renderCurrentPage();
   renderStatus();
 
-  const remain = state.night.commissions.filter(c => c.status === 'pending').length;
-  if (remain === 0) {
-    setTimeout(() => settleNight(), 100);
-  }
+  if (!state.night.commissions.some(c => c.status === 'pending')) settleNight();
 }
 
 // ============================================================
 //   夜间结算
 // ============================================================
+function nightFatigue() {
+  const handled = state.night.commissions.filter(c => c.status === 'accepted');
+  return characters.flatMap(c => {
+    const jobs = handled.filter(j => j.assignee === c.id);
+    if (jobs.some(j => j.collapsed)) return [fatigueScene(c.id,'exhausted')];
+    if (jobs.some(j => j.tired)) return [fatigueScene(c.id,'tired')];
+    return [];
+  });
+}
+
 function settleNight() {
-  if (!state.night) return;
-  if (state.night.phase === 'idle') return;
+  if (state.night?.phase !== 'taking') return;
 
   const accepted = state.night.commissions.filter(c => c.status === 'accepted');
   const rejected = state.night.commissions.filter(c => c.status === 'rejected');
@@ -678,6 +664,7 @@ function settleNight() {
       <div class="ledger-row"><span>今夜收入</span><span style="color:#4caf50;font-weight:bold">+${totalIncome}</span></div>
       ${failed.length ? `<div class="ledger-row"><span>留下痕迹</span><span style="color:#d32f2f;font-weight:bold">${failed.length} 条</span></div>` : ''}
     </div>
+    ${nightFatigue().map(s => '<p>' + s.title + '</p>').join('')}
     <h4 style="margin-top:12px;font-size:13px">委托明细</h4>
     <div class="shop-info">
       ${rows || '<div style="text-align:center;color:#888;padding:6px;font-size:12px">今晚没有委托</div>'}
@@ -697,6 +684,7 @@ function finishNight() {
     return;
   }
 
+  const fatigue = nightFatigue();
   state.night.active = false;
   state.night.assignments = { front: null, kitchen: null, wash: null, buy: null };
   state.night.selectedRecipes = [];
@@ -710,12 +698,13 @@ function finishNight() {
   const custLayer = document.getElementById('layer-customers');
   if (custLayer) custLayer.style.display = '';
 
-  if (typeof renderPage === 'function') renderPage('home');
+  renderCurrentPage();
   renderStatus();
 
   const cb = nightCallback;
   nightCallback = null;
-  if (cb) cb();
+  if (fatigue.length) playCutscene(fatigueReel(fatigue), cb);
+  else if (cb) cb();
 }
 
 /* ============================================================
@@ -743,120 +732,75 @@ function nightBedErr(img, fallbackSrc) {
   }
 }
 
+// 床位和下方的成员表共用一个状态，避免值夜的人又出现在被窝里。
+function nightRoomMember(c) {
+  const night = state.night;
+  const station = NIGHT_STATIONS.find(job => night.assignments?.[job.id] === c.id);
+  const meeting = !station && c.id === 'kokono' && night.commissions?.some(item => item.isQuestE);
+  const asleep = !station && !meeting;
+  const talked = night.talkedChars?.includes(c.id);
+  const place = station ? station.label : meeting ? '在楼下' : '熟睡中';
+  const action = meeting ? 'disabled' : `onclick="${asleep ? 'nightSleepTalk' : 'nightTalkToChar'}('${c.id}')"`;
+  return { c, station, meeting, asleep, talked, place, action };
+}
+
+function nightBedHTML({ c, asleep, talked, place, action }) {
+  if (!asleep) {
+    return `<div class="bed-place bed-away" data-person="${c.id}">
+      <i class="folded-quilt" aria-hidden="true"></i>
+      <span class="bed-name">${c.name} · ${place}</span>
+    </div>`;
+  }
+  return `<button class="bed-place night-sleeper" data-person="${c.id}" ${action}
+      aria-label="听${c.name}的梦话${talked ? '，今晚已听' : ''}">
+    <img src="assets/sprites/${c.id}_sleep.png" alt=""
+         onerror="nightBedErr(this,'assets/sprites/${c.id}.png')">
+    <span class="sprite-fallback"><i class="fb-head"></i><i class="fb-body"></i></span>
+    <span class="bed-name">${c.name}${talked ? ' ✓' : ''}</span>
+  </button>`;
+}
+
+function nightRosterHTML({ c, station, meeting, talked, place, action }) {
+  const energy = Math.round(c.current.energy);
+  const max = c.traits.energyMax;
+  const status = station ? '夜班 · ' + place : meeting ? '在楼下等着清算你呢……' : place;
+  return `<button class="night-member" ${action}>
+    ${avatarHTML(c.id, 'chars', 40)}
+    <span class="night-who"><b>${c.name}</b>
+      <small class="${station || meeting ? 'out' : ''}">${status}${talked ? ' ✓' : ''}</small>
+    </span>
+    <span class="night-vitals">精力 ${energy}/${max}
+      <meter min="0" max="${max}" value="${energy}" aria-label="精力"></meter>
+    </span>
+    <span class="night-bond">好感 ${c.current.affinity}</span>
+  </button>`;
+}
+
 function renderNightFamily() {
   const el = document.getElementById('page-family');
   if (!el) return;
-
-  const a = (state.night && state.night.assignments) || {};
-  const assignedIds = Object.keys(a).map(k => a[k]).filter(Boolean);
-
-  const isQuestEActive = (state.night && state.night.commissions) 
-    ? state.night.commissions.some(c => c.isQuestE) : false;
-
-  // ★ 固定床位（5 人各一格，2 行 3+2）
-  const BEDS = [
-    { id: 'leye',     x: 20, y: 38 },
-    { id: 'kokono',   x: 50, y: 38 },
-    { id: 'housaki',  x: 80, y: 38 },
-    { id: 'chisato',  x: 35, y: 76 },
-    { id: 'ningetsu', x: 65, y: 76 },
-  ];
-
-  const slotsHTML = BEDS.map(bed => {
-    const c = characters.find(x => x.id === bed.id);
-    if (!c) return '';
-    const isWorking = assignedIds.indexOf(c.id) >= 0;
-
-    const isAway = assignedIds.indexOf(c.id) >= 0 || (c.id === 'kokono' && isQuestEActive);
-
-    // 排班去了 → 空床
-    if (isAway) {
-      return `
-        <div style="position:absolute;left:${bed.x}%;top:${bed.y}%;transform:translate(-50%,-50%);
-                    width:110px;height:120px;border:2px dashed rgba(255,255,255,0.3);
-                    border-radius:10px;background:rgba(0,0,0,0.12);"></div>
-      `;
-    }
-
-    // 睡觉中
-    const sleepSrc = `assets/sprites/${c.id}_sleep.png`;
-    const fallbackSrc = `assets/sprites/${c.id}.png`;
-    return `
-        <div style="position:absolute;left:${bed.x}%;top:${bed.y}%;transform:translate(-50%,-50%);
-                  width:110px;height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-                  border:2px dashed rgba(255,255,255,0.55);border-radius:10px;background:rgba(255,255,255,0.12);
-                  cursor:pointer;pointer-events:auto;"
-           onclick="nightSleepTalk('${c.id}')">
-        <img src="${sleepSrc}" onerror="nightBedErr(this,'${fallbackSrc}')"
-             style="max-width:100%;max-height:88px;object-fit:contain;display:block;">
-        <div class="sprite-fallback" style="display:none;width:80px;height:90px;position:relative;
-                    align-items:center;justify-content:center;">
-          <div class="fb-head"></div>
-          <div class="fb-body"></div>
-        </div>
-        <div style="position:absolute;bottom:4px;left:50%;transform:translateX(-50%);
-                    background:rgba(0,0,0,0.7);color:#fff;font-size:10px;padding:1px 6px;border-radius:8px;
-                    white-space:nowrap;">${c.name}</div>
-      </div>
-    `;
-  }).join('');
-
-  const cardsHTML = characters.map(c => {
-    const stationId = Object.keys(a).find(k => a[k] === c.id);
-    const stationLabel = stationId
-      ? ({ front: '前台', kitchen: '后厨', wash: '洗碗', buy: '采购' })[stationId]
-      : null;
-    const energyPct = (c.current.energy / c.traits.energyMax) * 100;
-
-    let statusTag = '';
-    if (stationLabel) {
-      statusTag = `<span class="status-tag working">夜间 · ${stationLabel}</span>`;
-    } else if (c.id === 'kokono' && isQuestEActive) {
-      statusTag = `<span class="status-tag working" style="background:#ffebee;color:#d32f2f;border-color:#d32f2f">在楼下等着清算你呢……</span>`;
-    } else {
-      statusTag = `<span class="status-tag resting">睡觉中</span>`;
-    }
-
-    return `
-      <div class="status-card" style="cursor:pointer" onclick="${stationLabel ? 'nightTalkToChar' : (c.id === 'kokono' && isQuestEActive ? 'closeModal()' : 'nightSleepTalk')}('${c.id}')">
-        <div class="status-avatar">${avatarHTML(c.id, 'chars', 52)}</div>
-        <div class="status-info">
-          <div class="status-name">
-            <b>${c.name}</b>
-            ${statusTag}
-          </div>
-          <div class="status-energy">
-            <div class="status-energy-bar">
-              <div class="status-energy-fill" style="width:${energyPct}%"></div>
-            </div>
-            <span class="status-energy-text">${Math.round(c.current.energy)}/${c.traits.energyMax}</span>
-          </div>
-          <div class="status-line"><b>好感：</b>${c.current.affinity}</div>
-        </div>
-      </div>
-    `;
-  }).join('');
-
+  const members = characters.map(nightRoomMember);
+  const count = members.filter(m => m.asleep).length;
   el.innerHTML = `
-    <h3>🌙 今夜的房间</h3>
-
-    <div style="position:relative;width:100%;height:380px;border:2px solid #333;border-radius:8px;overflow:hidden;
-                background:#2a2a3a url('assets/bg/bedroom.png') center/cover;">
-      <div style="position:absolute;inset:0;background:rgba(15,15,35,0.45);"></div>
-      <div style="position:absolute;inset:0;pointer-events:none;">
-        ${slotsHTML}
+    <section class="night-room">
+      <div class="bedroom-title">
+        <h3>今夜的房间</h3><span>${count} 人入睡 · ${members.length - count} 人外出</span>
       </div>
-    </div>
-
-    <p style="font-size:11px;color:#888;text-align:center;margin:8px 0 12px;line-height:1.6">
-      排班中的家人在外忙，没有排班的在房间里休息。
-    </p>
-
-    <h4 style="margin-top:4px">成员状态</h4>
-    <div class="family-status-list">
-      ${cardsHTML}
-    </div>
-  `;
+      <div class="bedroom">
+        <div class="bedroom-floor"></div>
+        <svg class="fairy-lights" viewBox="0 0 400 54" aria-hidden="true">
+          <path d="M-5 2Q115 64 231 8Q326 53 405 4" fill="none" stroke="#252535" stroke-width="2"/>
+          <g fill="#ffde8f">${[[25,16],[63,28],[100,33],[139,33],[179,27],[215,15],[252,17],[289,28],[328,30],[366,21]].map(([x,y]) =>
+            `<path d="M${x} ${y}v6" stroke="#262337" stroke-width="2"/><circle cx="${x}" cy="${y+8}" r="3.8"/>`).join('')}</g>
+        </svg>
+        <i class="bedside-lamp" aria-hidden="true"></i>
+        <i class="slippers" aria-hidden="true"></i>
+        <div class="bed-places">${members.map(nightBedHTML).join('')}</div>
+      </div>
+      <p class="bedroom-hint">${count ? '嘘……点一下睡着的家人，听听梦话。' : '今晚没人睡，留盏灯等大家回来。'}</p>
+      <h4>成员状态</h4>
+      <div class="night-roster">${members.map(nightRosterHTML).join('')}</div>
+    </section>`;
 }
 
 // ============================================================
@@ -1016,7 +960,7 @@ function nightTalkToChar(charId) {
   `);
   document.getElementById('modal-btn').textContent = '关闭';
 
-  if (typeof renderPage === 'function') renderPage('home');
+  if (document.querySelector('#page-family.active')) renderNightFamily();
 }
 
 function nightSleepTalk(charId) {
@@ -1036,14 +980,15 @@ function nightSleepTalk(charId) {
   const line = lines[Math.floor(Math.random() * lines.length)];
 
   state.night.talkedChars.push(charId);
+  if (document.querySelector('#page-family.active')) renderNightFamily();
 
   showModal(`
     <div style="text-align:center;margin-bottom:12px">
       ${avatarHTML(c.id, 'chars', 64)}
       <h3 style="margin-top:6px">${c.name}（睡梦中）</h3>
     </div>
-    <div class="talk-bubble" style="background:#f5f5f5">
-      <p style="color:#666">“${line}”</p>
+    <div class="talk-bubble">
+      <p>“${line}”</p>
     </div>
     <p style="text-align:center;color:#888;font-size:12px;margin-top:12px">
       好像说了什么梦话。

@@ -1,0 +1,65 @@
+/* 装饰只占边角，不挡海报、音响、顾客或排班热区。 */
+.ornament { pointer-events: none; display: block; overflow: visible; }
+.diner-wall .landscape, .station .luckyCat, .aquarium, .fairyLights {
+  position: absolute;
+  filter: drop-shadow(1px 2px 0 #48273455);
+}
+.diner-wall .landscape {
+  left: 1%; top: 8%; width: min(15cqw,13cqh); transform: rotate(-4deg);
+}
+.fit-room .landscape { width: min(13cqw,22cqh); top: 10%; }
+#scene-restaurant:has(.range-hood) .landscape { width: min(12.5cqw,13cqh); }
+.fit-room:has(.range-hood) .diner-wall .landscape { width: min(12.5cqw,22cqh); }
+.station .luckyCat { width: min(38%, 7cqh); right: 1%; bottom: 75%; }
+.station.front[data-level="0"] .luckyCat { bottom: 70%; right: 4%; }
+.station.front[data-level="2"] .luckyCat { right: 29%; width: min(30%,5.3cqh); bottom: 69%; }
+.station.front:has(.luckyCat) .desk-plaque { display: none; }
+.station.front:has(.luckyCat) .desk-bell { transform: translateX(-30px); }
+.fit-room .station .luckyCat { width: 34%; }
+.night-shift .station.front .luckyCat { bottom: 77%; right: 1%; }
+.aquarium {
+  bottom: .5%; left: 24.5%; transform: translateX(-50%);
+  width: min(17cqw,14cqh); z-index: 1;
+}
+.night-shift:has(.aquarium) .a-stand { left: 39.5%; width: min(10.5cqw,8cqh); }
+.night-shift:has(.aquarium) .welcome-mat { left: 46%; width: 18%; font-size: 2.8cqw; }
+.night-shift .aquarium { filter: drop-shadow(0 0 5px #82f5efaa); }
+.fit-room .aquarium { width: 15cqw; bottom: 1.5%; left: 50%; }
+.fairyLights { width: 100%; height: min(6cqw,3.6cqh); top: -.5%; left: 0; z-index: 5; }
+.fit-room .fairyLights { height: 5cqh; }
+.tank-fish { transform-origin: 44px 35px; animation: fish-swim 8s ease-in-out infinite; }
+@keyframes fish-swim {
+  0%,100% { transform: translate(-13px,5px); }
+  40% { transform: translate(20px,-4px); }
+  50% { transform: translate(20px,1px) scaleX(-1); }
+  90% { transform: translate(-13px,2px) scaleX(-1); }
+}
+.air-bubbles { animation: tank-air 3.5s infinite; }
+@keyframes tank-air {
+  from { transform: translateY(17px); opacity: 0; }
+  33%, 72% { opacity: 1; }
+  to { transform: translateY(-6px); opacity: 0; }
+}
+.beckon { transform-origin: 32px 50px; animation: cat-paw 4.6s ease-in-out infinite; }
+@keyframes cat-paw {
+  0%, 18%, 38%, 100% { transform: rotate(0); }
+  9%, 28% { transform: rotate(-28deg); }
+}
+.fairyLights .bulb { animation: warm-bulb 3s ease-in-out alternate infinite; }
+.fairyLights g:nth-child(even) .bulb { animation-delay: -3s; }
+@keyframes warm-bulb {
+  from { opacity: .8; }
+  to { filter: drop-shadow(0 0 4px #fffbb4); }
+}
+.exchange .decor-choice {
+  display: grid; grid-template-columns: 27% 1fr; align-items: center;
+  text-align: left; column-gap: 6px; row-gap: 1px; padding: 6px;
+}
+.decor-choice small { grid-column: 1 / -1; }
+.decor-icon { grid-row: span 2; overflow: hidden; }
+.decor-icon .ornament { position: static; width: 100%; transform: none; filter: none; }
+.decor-icon .fairyLights { width: 360%; height: 24px; }
+.decor-icon .ornament * { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ornament * { animation: none !important; }
+}

@@ -504,23 +504,9 @@ function cheatSkipMafiaQuest() {
 function cheatStartMinigame() {
   closeModal(); // 关掉作弊面板
 
-  // 确保环境存在，防止报错
-  if (!state.night) {
-    state.night = { active: false, phase: 'idle' };
-  }
-
-  // 定义测试模式下的专用回调
-  window.mgFinishCallback = function(win) {
-    // 测试模式下，不扣声望、不推进任务
+  startKokonoMinigame(win => {
     alert(win ? '【测试模式】小游戏胜利！' : '【测试模式】小游戏失败！');
-    renderPage('home');
+    renderCurrentPage();
     renderStatus();
-  };
-
-  // 启动小游戏
-  if (typeof startKokonoMinigame === 'function') {
-    startKokonoMinigame(window.mgFinishCallback);
-  } else {
-    alert('小游戏模块 (systems/minigame.js) 未加载！');
-  }
+  });
 }

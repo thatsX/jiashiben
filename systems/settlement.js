@@ -3,45 +3,16 @@
    ============================================================ */
 
 function calcAllEnergyCosts() {
-  const taskCount = {};
-  characters.forEach(c => {
-    taskCount[c.current.task] = (taskCount[c.current.task] || 0) + 1;
-  });
-
   return characters.map(c => {
-    let cost = 0;
-    const task = c.current.task;
-
-    if (task === 'rest') {
-      cost = 0;
-    } else if (task === 'work') {
-      let shop = SHOPS.find(s => s.id === c.current.workShop);
-      cost = shop ? shop.energyCost : 25;
-    } else {
-      const t = TASKS.find(x => x.id === task);
-      if (t) {
-        const count = taskCount[task] || 1;
-        let mult = 1;
-        if (count >= 2) {
-          if (task === 'kitchen' || task === 'wash' || task === 'front') mult = 2 / 3;
-          else if (task === 'buy') mult = 1 / 3;
-        }
-        cost = t.energyCost * mult;
-      }
-    }
-
-    cost = Math.round(cost);
-    const remaining = Math.round(c.current.energy) - cost;
-    const ok = remaining >= 0;
-
-    return { c, cost, remaining, ok, task };
+    const cost = getTaskEnergyCost(c);
+    const remaining = c.current.energy - cost;
+    return { c, cost, remaining, ok: remaining >= 0 };
   });
 }
 
 function getTaskDisplayName(c) {
   if (c.current.task === 'work') {
-    let shop = SHOPS.find(s => s.id === c.current.workShop);
-    if (!shop && typeof MAFIA_SHOPS !== 'undefined') shop = MAFIA_SHOPS.find(s => s.id === c.current.workShop);
+    const shop = getWorkShop(c.current.workShop);
     return shop ? '打工·' + shop.name : '打工';
   }
   const t = TASKS.find(x => x.id === c.current.task);
@@ -56,12 +27,7 @@ function openScheduleConfirm() {
   const info = calcAllEnergyCosts();
   const allOk = info.every(x => x.ok);
 
-  // 原有营业状态检查
-  const hasFront = characters.some(c => c.current.task === 'front' && !isExhausted(c));
-  const hasKitchen = characters.some(c => c.current.task === 'kitchen' && !isExhausted(c));
-  const hasWash = characters.some(c => c.current.task === 'wash' && !isExhausted(c));
-  const hasMenu = state.menu.length > 0;
-  const restaurantOpen = hasFront && hasKitchen && hasWash && hasMenu;
+  const { isOpen, missingStations, hasMenu } = getRestaurantReadiness();
 
   // 构建人物列表
   const rowsHTML = info.map(x => {
@@ -78,8 +44,8 @@ function openScheduleConfirm() {
           <div><b>${c.name}</b> ${taskName} ${tiredTag}</div>
           <div style="font-size:11px;color:#666">
             精力 ${Math.round(c.current.energy)}/${c.traits.energyMax}
-            · 消耗 ${x.cost}
-            → 剩余 <b style="color:${x.ok ? '#4caf50' : '#d32f2f'}">${x.remaining}</b>
+            · 消耗 ${Math.round(x.cost)}
+            → 剩余 <b style="color:${x.ok ? '#4caf50' : '#d32f2f'}">${x.ok ? Math.round(x.remaining) : Math.floor(x.remaining)}</b>
           </div>
         </div>
       </div>
@@ -91,13 +57,9 @@ function openScheduleConfirm() {
     ? '<p style="color:#d32f2f;text-align:center;font-weight:bold;margin-top:10px">⚠ 有角色精力不足，无法确认。请返回修改排班。</p>'
     : '';
 
-  // ★ 新增：宴席未营业警告
   let banquetWarnHTML = '';
-  if (state.banquet && !restaurantOpen) {
-    const missing = [];
-    if (!hasKitchen) missing.push('后厨');
-    if (!hasWash) missing.push('洗碗');
-    if (!hasFront) missing.push('前台');
+  if (state.banquet?.weeksLeft <= 1 && !isOpen) {
+    const missing = [...missingStations];
     if (!hasMenu) missing.push('菜单选菜');
     
     banquetWarnHTML = `
@@ -133,34 +95,34 @@ function openScheduleConfirm() {
 }
 
 function confirmAndSettle() {
+  if (calcAllEnergyCosts().some(entry => !entry.ok)) return;
   closeModal();
 
-  const hasFront = characters.some(c => c.current.task === 'front' && !isExhausted(c));
-  const hasKitchen = characters.some(c => c.current.task === 'kitchen' && !isExhausted(c));
-  const hasWash = characters.some(c => c.current.task === 'wash' && !isExhausted(c));
-  const hasMenu = state.menu.length > 0;
-  const restaurantOpen = hasFront && hasKitchen && hasWash && hasMenu;
-
-  if (!restaurantOpen) {
-    if (state.banquet) {
-      // 宴席未营业：二次确认，明确告知会扣除违约金
-      showConfirm('⚠️ 本周有宴席任务，但餐馆未营业。\n继续结算将判定宴席失败并扣除违约金！\n确定要继续吗？', 
-        () => doSettle(false), 
-        () => {} // 取消则什么都不做，留在当前页面
-      );
-      return;
-    } else {
-      // 没宴席也没营业：原有的确认逻辑
-      showConfirm('本周餐馆未营业，要继续结算吗？', () => doSettle(false), () => {});
-      return;
-    }
+  if (!getRestaurantReadiness().isOpen) {
+    const message = state.banquet?.weeksLeft <= 1
+      ? '⚠️ 本周有宴席任务，但餐馆未营业。\n继续结算将判定宴席失败并扣除违约金！\n确定要继续吗？'
+      : '本周餐馆未营业，要继续结算吗？';
+    showConfirm(message, doSettle);
+    return;
   }
 
-  // 正常营业
-  doSettle(restaurantOpen);
+  doSettle();
 }
 
-function doSettle(restaurantOpen) {
+function resolveProtectionFee(pay) {
+  closeModal();
+  if (pay) {
+    state.cash -= 50000;
+    state.mafiaBribePending = true;
+    alert('破财消灾。黑西装拿了钱，大摇大摆地走了。');
+  } else {
+    enterMafiaLine();
+  }
+  doSettle();
+}
+
+function doSettle() {
+  const energyBefore = new Map(characters.map(c => [c.id,c.current.energy]));
   checkAchievements();
 
   let mafiaFailMsg = '';
@@ -180,8 +142,8 @@ function doSettle(restaurantOpen) {
           两拨黑西装冲进店里。<br>“交 50000 保护费，不然明天砸了你的店！”
         </p>
       </div>
-      <button style="width:100%;margin-top:12px" onclick="closeModal(); state.cash-=50000; state.mafiaBribePending = true; alert('破财消灾。黑西装拿了钱，大摇大摆地走了。'); doSettle(true);">交钱（-50000 金）</button>
-      <button style="width:100%;margin-top:8px;background:#ffcdd2" onclick="closeModal(); enterMafiaLine(); doSettle(true);">绝不妥协（进入极道线）</button>
+      <button style="width:100%;margin-top:12px" onclick="resolveProtectionFee(true)">交钱（-50000 金）</button>
+      <button style="width:100%;margin-top:8px;background:#ffcdd2" onclick="resolveProtectionFee(false)">绝不妥协（进入极道线）</button>
     `);
     document.getElementById('modal-btn').style.display = 'none';
     return;
@@ -219,14 +181,9 @@ function doSettle(restaurantOpen) {
   if (custLayer) custLayer.innerHTML = '';
 
   // ============ 3. 采购追踪 ============
-  const buyers = characters.filter(c => c.current.task === 'buy' && !isExhausted(c));
-  if (buyers.length > 0) {
-    state.purchaseWeeks = 0;
-    const bestMul = Math.min.apply(null, buyers.map(c => getEffectivePositionBonus(c, 'buy')));
-    state.lastPurchaseMul = bestMul;
-  } else {
-    state.purchaseWeeks++;
-  }
+  const purchasing = forecastPurchasing();
+  state.purchaseWeeks = purchasing.weeks;
+  state.lastPurchaseMul = purchasing.lastBonus;
 
   // ============ 4. 宁月打工特殊事件 ============
   let ningetsuExtraMoney = 0;
@@ -240,8 +197,7 @@ function doSettle(restaurantOpen) {
         ningetsuWantRecipe = true;
         ningetsuEventType = 'recipe';
       } else {
-        let shop = SHOPS.find(s => s.id === ningetsu.current.workShop);
-        if (!shop) shop = MAFIA_SHOPS.find(s => s.id === ningetsu.current.workShop);
+        const shop = getWorkShop(ningetsu.current.workShop);
         if (shop) {
           ningetsuExtraMoney = shop.baseWage * getEffectiveWorkMultiplier(ningetsu);
           ningetsuEventType = 'money';
@@ -287,10 +243,12 @@ function doSettle(restaurantOpen) {
   }
 
   // ============ 9. 计算经营 ============
-  let r = calculateBusiness(restaurantOpen);
+  const restaurantOpen = getRestaurantReadiness().isOpen;
+  const r = calculateBusiness(restaurantOpen, purchasing.costMultiplier);
   
   if (isBanquetWeek) {
     r.traffic = 0;
+    r.renovation = null;
     r.unitPrice = 0;
     r.revenue = 0;
     r.foodCost = 0;
@@ -344,29 +302,12 @@ function doSettle(restaurantOpen) {
       
       // 推进判定
       if (isTargetMet && !mafiaFailMsg) {
-        const currentQId = q.id;
-        let script = null;
-
-        // ★ 获取对应任务的过场动画
-        if (typeof MAFIA_QUESTS_SCRIPTS !== 'undefined' && MAFIA_QUESTS_SCRIPTS[currentQId]) {
-          script = MAFIA_QUESTS_SCRIPTS[currentQId];
-        }
-
-        // 发奖励
-        if (q.reward && q.reward.reputation) {
-          state.mafiaRep += q.reward.reputation;
-        }
-
+        const script = MAFIA_QUESTS_SCRIPTS[q.id];
+        if (q.reward?.reputation) state.mafiaRep += q.reward.reputation;
         state.mafiaQuestIdx++;
-        
-        if (state.mafiaQuestIdx < MAFIA_QUESTS.length) {
-          const nextQ = MAFIA_QUESTS[state.mafiaQuestIdx];
-          state.mafiaDeadline = state.week + nextQ.deadlineAdd;
-        }
-
-        if (script) {
-          pendingMafiaCutscene = { lines: script };
-        }
+        const next = MAFIA_QUESTS[state.mafiaQuestIdx];
+        if (next) state.mafiaDeadline = state.week + next.deadlineAdd;
+        if (script) pendingMafiaCutscene = {lines:script,questId:q.id};
       }
     }
   }
@@ -395,19 +336,7 @@ function doSettle(restaurantOpen) {
   characters.forEach(c => {
     if (c.current.task === 'rest') return;
 
-    if (c.current.task === 'work') {
-      let shop = SHOPS.find(s => s.id === c.current.workShop);
-      if (!shop) shop = MAFIA_SHOPS.find(s => s.id === c.current.workShop);
-      const cost = shop ? shop.energyCost : 25;
-      c.current.energy = Math.max(0, c.current.energy - cost);
-    } else {
-      const task = TASKS.find(t => t.id === c.current.task);
-      if (task) {
-        const mult = getPositionEnergyMultiplier(c.current.task);
-        const cost = task.energyCost * mult;
-        c.current.energy = Math.max(0, c.current.energy - cost);
-      }
-    }
+    c.current.energy = Math.max(0, c.current.energy - getTaskEnergyCost(c));
   });
 
   characters.forEach(c => {
@@ -546,6 +475,7 @@ function doSettle(restaurantOpen) {
   // ============ 15. 写账本 ============
   state.ledger.push({
     week: settledWeek,
+    renovation: r.renovation,
     revenue: Math.round(r.revenue),
     foodCost: Math.round(r.foodCost),
     fixedCost: Math.round(r.fixedCost),
@@ -566,27 +496,35 @@ function doSettle(restaurantOpen) {
   spawnNormalCustomer();
   generateSpecialCustomers();
 
+  const scenes = [];
   let script;
   if (isBanquetWeek) {
     script = [{ text: banquetSuccess ? '宴席大获成功！' : '宴席办砸了……' }];
   } else if (!restaurantOpen) {
     script = [{ text: '本周餐馆未营业。' }];
-  } else if (r.profit > 20000) script = STORY.settlement.big;
-  else if (r.profit > 0) script = STORY.settlement.small;
-  else if (r.profit > -5000) script = STORY.settlement.slightLoss;
-  else script = STORY.settlement.bigLoss;
-
-  const exhaustedChar = characters.find(c => isExhausted(c));
-  if (exhaustedChar && STORY.exhausted && STORY.exhausted[exhaustedChar.id]) {
-    script = script.concat([{ text: '———' }], STORY.exhausted[exhaustedChar.id]);
   } else {
-    const tiredChar = characters.find(c => isTired(c));
-    if (tiredChar && STORY.tired[tiredChar.id]) {
-      script = script.concat([{ text: '———' }], STORY.tired[tiredChar.id]);
-    }
+    const key = r.profit > 20000 ? 'big' : r.profit > 0 ? 'small' : r.profit > -5000 ? 'slightLoss' : 'bigLoss';
+    const scene = settlementScene(key);
+    script = [{text: scene.title}];
+    scenes.push(scene);
   }
 
+  // 结算单先列出全部结果。过场只读已经结算好的名单，跳过不影响休息和奖励。
+  const fatigue = [];
+  for (const c of characters) {
+    const before = energyBefore.get(c.id);
+    if (before > 0 && isExhausted(c)) {
+      script.push({text: c.name + '累趴了，下周强制休息。'});
+      fatigue.push(fatigueScene(c.id,'exhausted'));
+    } else if (isTired(c)) {
+      script.push({text: c.name + '有些累了。'});
+      if (before >= 20) fatigue.push(fatigueScene(c.id,'tired'));
+    }
+  }
+  if (fatigue.length) scenes.push(fatigueReel(fatigue));
+
   const settleData = {
+    scenes,
     week: settledWeek, r, script, repChange, restaurantOpen,
     ningetsuEventType, ningetsuExtraMoney, houseworkInfo,
     survivingGuests, banquetMsg, banquetSuccess, banquetPrepMsg,
@@ -618,9 +556,15 @@ function showSettlementDialogue(settleData) {
     betResultMsg, mafiaFailMsg
   ));
 
-    document.getElementById('modal-btn').onclick = () => {
+  const next = document.getElementById('modal-btn');
+  next.onclick = () => {
+    next.onclick = null;
     closeModal();
-    
+    if (settleData.scenes?.length) playCutscenes(settleData.scenes, afterScenes);
+    else afterScenes();
+  };
+
+  function afterScenes() {
     // 1. 如果极道任务失败了，直接切回日常
     if (mafiaFailMsg) {
       failMafiaLine(mafiaFailMsg);
@@ -657,7 +601,7 @@ function showSettlementDialogue(settleData) {
 
     // 2. 如果有极道任务的过场，先播过场
     if (pendingMafiaCutscene) {
-      playCutscene(pendingMafiaCutscene, () => {
+      startQuestActivity(pendingMafiaCutscene.questId, () => playCutscene(pendingMafiaCutscene, () => {
         // ★ 新增：如果所有极道任务已完成（当前任务为空），直接进决战，不再进夜间！
         if (state.isMafia && !MAFIA_QUESTS[state.mafiaQuestIdx]) {
           startFinalBattle();
@@ -675,7 +619,7 @@ function showSettlementDialogue(settleData) {
         } else {
           checkEnding();
         }
-      });
+      }));
       return;
     }
 
@@ -690,7 +634,7 @@ function showSettlementDialogue(settleData) {
     } else {
       checkEnding();
     }
-  };
+  }
 }
 
 function buildSettleHTML(week, r, script, repChange, restaurantOpen, ningetsuEventType, ningetsuExtraMoney, houseworkInfo, survivingGuests, banquetMsg, banquetSuccess, banquetPrepMsg, betResultMsg, mafiaFailMsg) {
@@ -805,9 +749,11 @@ function buildSettleHTML(week, r, script, repChange, restaurantOpen, ningetsuEve
   } else {
     normalLedgerHTML = `
       <div class="ledger-row"><span>客流</span><span>${Math.round(r.traffic)}</span></div>
+      ${fitBonusText(r.renovation) ? `<div class="ledger-row"><span>装修加成</span><span>${fitBonusText(r.renovation)}</span></div>` : ''}
       <div class="ledger-row"><span>营业额</span><span>${Math.round(r.revenue)}</span></div>
       <div class="ledger-row"><span>食材成本</span><span>-${Math.round(r.foodCost)}</span></div>
       <div class="ledger-row"><span>店铺固定</span><span>-${Math.round(r.fixedCost)}</span></div>
+      <div class="ledger-row"><b>店铺净利</b><b>${r.profit >= 0 ? '+' : ''}${Math.round(r.profit)}</b></div>
       <div class="ledger-row"><span>家庭开销</span><span>-${Math.round(r.familyCost)}</span></div>
       <div class="ledger-row"><span>打工收入</span><span>+${Math.round(r.workIncome)}</span></div>
     `;

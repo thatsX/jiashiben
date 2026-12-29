@@ -25,7 +25,7 @@ const SUCCESS_SCRIPT = {
       portrait: 'chisato',
       portraitSide: 'right',
       who: '千樱梨',
-      say: '我们的——！',
+      emotion: '兴奋', mode: '喊话', say: '我们的——！',
     },
     {
       sprites: [
@@ -36,7 +36,7 @@ const SUCCESS_SCRIPT = {
       ],
       portrait: 'ningetsu',
       portraitSide: 'center',
-      text: '宁月走进去，摸了摸钢琴，没说话。',
+      action: '点头', text: '宁月走进去，摸了摸钢琴，没说话。',
     },
     {
       sprites: [
@@ -46,7 +46,7 @@ const SUCCESS_SCRIPT = {
       ],
       portrait: 'housaki',
       portraitSide: 'center',
-      text: '蓬咲站在门口，犹豫了一下，然后迈了进去。',
+      emotion: '心虚', text: '蓬咲站在门口，犹豫了一下，然后迈了进去。',
     },
     {
       sprites: [
@@ -55,7 +55,7 @@ const SUCCESS_SCRIPT = {
       ],
       portrait: 'kokono',
       portraitSide: 'center',
-      text: '心玖最后一个进去，感觉五味杂陈。实话说，她从来没想过这三个怪兽脑袋一拍想到的事情还能成功。',
+      camera: '推近', text: '心玖最后一个进去，感觉五味杂陈。实话说，她从来没想过这三个怪兽脑袋一拍想到的事情还能成功。',
     },
     {
       sprites: [
@@ -71,7 +71,7 @@ const SUCCESS_SCRIPT = {
       portrait: 'leye',
       portraitSide: 'center',
       who: '蕾叶',
-      say: '奶奶……我带着我的 family 回来了！',
+      emotion: '开心', camera: '推近', say: '奶奶……我带着我的 family 回来了！',
     },
     {
       bg: '',

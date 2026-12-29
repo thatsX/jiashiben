@@ -9,8 +9,10 @@ function getAvailableRecipes() {
 }
 
 function syncMenuWithKitchen() {
-  const avail = getAvailableRecipes();
-  state.menu = state.menu.filter(id => avail.indexOf(id) >= 0);
+  // 临时空出后厨时保留菜单，等排上厨师再移除做不了的菜。
+  if (!characters.some(c => c.current.task === 'kitchen')) return;
+  const available = new Set(getAvailableRecipes());
+  state.menu = state.menu.filter(id => available.has(id));
 }
 
 function getMenuCost() {

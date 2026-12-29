@@ -289,28 +289,3 @@ button:disabled { background: #ccc; cursor: not-allowed; }
 .theme-mafia .dialogue p[style*="color:#666"] {
   color: #aaa !important;
 }
-
-/* ============================================================
-   极道主题：过场剧情对话框修复
-   ============================================================ */
-.theme-mafia .cutscene-dialogue {
-  background: rgba(18, 18, 18, 0.96) !important;
-  border-color: #b8860b !important; /* 暗金边框 */
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.8) !important;
-}
-
-.theme-mafia .cutscene-line {
-  color: #e0e0e0 !important; /* 浅灰白字 */
-}
-
-.theme-mafia .cutscene-line .speaker {
-  color: #ffb300 !important; /* 亮金色人名 */
-}
-
-.theme-mafia .cutscene-line span[style*="color:#666"] {
-  color: #aaaaaa !important; /* 旁白文字改成看得清的深灰色 */
-}
-
-.theme-mafia .cutscene-hint {
-  color: #888888 !important;
-}

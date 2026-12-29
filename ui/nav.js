@@ -26,6 +26,10 @@ function renderPage(name) {
   if (fn) fn();
 }
 
+function renderCurrentPage() {
+  renderPage(document.querySelector('.tab.active')?.dataset.page || 'home');
+}
+
 function renderStatus() {
   document.getElementById('stat-week').textContent = state.week;
   document.getElementById('stat-cash').textContent = Math.round(state.cash);

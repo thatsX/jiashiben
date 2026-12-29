@@ -1,82 +1,71 @@
+// 坐标基于街道底图的 400 × 660 画布，指向各店中心。夜间另有委托清单。
+const SHOP_LOTS = {
+  ramen: [81, 106], curry: [319, 106], sweet: [81, 342], veg: [319, 342],
+  bar: [81, 106], casino: [319, 106], ring: [81, 342], live: [319, 342],
+  equip: [81, 579], furniture: [319, 562],
+};
+
 function renderShop() {
-  if (state.night && state.night.active && typeof renderNightShop === 'function') {
-    return renderNightShop();
-  }
+  if (state.night && state.night.active) return renderNightShop();
 
-  const el = document.getElementById('page-shop');
-
-  // ============================================
-  //  极道商店街
-  // ============================================
+  const stores = (state.isMafia ? MAFIA_SHOPS : SHOPS).map(shop => {
+    const workers = characters.filter(c => c.current.task === 'work' && c.current.workShop === shop.id);
+    return {
+      id: shop.id, name: shop.name,
+      action: `openShop('${shop.id}')`,
+      note: shop.workCount ? `打工 ${shop.workCount} 次` : '打工',
+      workers,
+    };
+  });
   if (state.isMafia) {
-    const mafiaShopsHTML = MAFIA_SHOPS.map(s => {
-      const workers = characters.filter(c => c.current.task === 'work' && c.current.workShop === s.id);
-      const avatarsHTML = workers.slice(0, 3).map(c => `<div class="shop-worker-avatar" title="${c.name}">${avatarHTML(c.id, 'chars', 28)}</div>`).join('');
-      return `
-        <div class="shop-building" style="left:${s.x}%; top:${s.y}%; background:#111; border-color:#b8860b" onclick="openShop('${s.id}')">
-          <div class="shop-worker-bar">${avatarsHTML}</div>
-          <div class="shop-name" style="color:#ffb300">${s.name}</div>
-          <div class="shop-count">${s.workCount ? '打工 ' + s.workCount + ' 次' : '打工'}</div>
-        </div>
-      `;
-    }).join('');
-
-    const mafiaExtraHTML = `
-      <div class="shop-building" style="left:25%; top:55%; background:#111; color:#fff; border-color:#d32f2f" onclick="openBoxingRing()">
-        <div class="shop-name" style="color:#ff5252">🥊 地下拳场</div>
-        <div class="shop-count">赌声望</div>
-      </div>
-      <div class="shop-building" style="left:75%; top:55%; background:#111; color:#fff; border-color:#ffd54f" onclick="openUndergroundLive()">
-        <div class="shop-name" style="color:#ffd54f">🎸 地下Live</div>
-        <div class="shop-count">冷却: ${state.liveCooldown || 0}周</div>
-      </div>
-      <div class="shop-building" style="left:50%; top:36%; background:#222; color:#fff; border-color:#999" onclick="openEquipExchange()">
-        <div class="shop-name">🔧 设备交易所</div>
-        <div class="shop-count">升级设备</div>
-      </div>
-    `;
-
-    el.innerHTML = `
-      <div id="scene-shop">
-        <div class="shop-road shop-road-h"></div>
-        <div class="shop-road shop-road-v"></div>
-        ${mafiaShopsHTML}
-        ${mafiaExtraHTML}
-      </div>
-    `;
-    return;
+    stores.push(
+      { id: 'ring', name: '地下拳场', note: '赌声望', action: 'openBoxingRing()' },
+      { id: 'live', name: '地下Live', note: `冷却: ${state.liveCooldown || 0}周`, action: 'openUndergroundLive()' },
+    );
   }
+  stores.push({ id: 'equip', name: '设备交易所', note: '设备 · 装修 · 装饰', action: 'openEquipExchange()' });
+  stores.push({ id: 'furniture', name: '街角家具店', note: '送货到家', action: 'openFurnitureShop()' });
 
-  // ============================================
-  //  日常商店街
-  // ============================================
-  const shopsHTML = SHOPS.map(s => {
-    const workers = characters.filter(c => c.current.task === 'work' && c.current.workShop === s.id);
-    const avatarsHTML = workers.slice(0, 3).map(c => `<div class="shop-worker-avatar" title="${c.name}">${avatarHTML(c.id, 'chars', 28)}</div>`).join('');
-
-    return `
-      <div class="shop-building" style="left:${s.x}%; top:${s.y}%" onclick="openShop('${s.id}')">
-        <div class="shop-worker-bar">${avatarsHTML}</div>
-        <div class="shop-name">${s.name}</div>
-        <div class="shop-count">${s.workCount ? '打工 ' + s.workCount + ' 次' : '打工'}</div>
-      </div>
-    `;
-  }).join('');
-
-  const equipHTML = `
-    <div class="shop-building" style="left:50%; top:50%; background:#333; color:#fff; border-color:#999" onclick="openEquipExchange()">
-      <div class="shop-name">🔧 设备交易所</div>
-      <div class="shop-count">升级设备</div>
+  document.getElementById('page-shop').innerHTML = `
+    <div id="scene-shop">
+      <div class="street-sign">${state.isMafia ? '地下商店街' : '商店街'}</div>
+      ${stores.map(storefrontHTML).join('')}
     </div>
   `;
+}
 
-  el.innerHTML = `
-    <div id="scene-shop">
-      <div class="shop-road shop-road-h"></div>
-      <div class="shop-road shop-road-v"></div>
-      ${shopsHTML}
-      ${equipHTML}
-    </div>
+// 橱窗贴纸都画在同一个 48 × 48 方格里。
+const SHOP_DECALS = {
+  furniture: `<path d="M7 31V16q0-6 6-6h22q6 0 6 6v15Z" fill="#5fac8f"/>
+    <path d="M24 11v18M9 38v4m30-4v4"/>
+    <path fill="#9bd489" d="M5 37 3 24q4-6 9-1l2 6h20l2-6q5-5 9 1l-2 13Z"/>
+    <path d="m15 18 9 1-1 8-9-1Z" fill="#ffd654"/>`,
+  ramen: `<path d="M24 23 35 4m-5 19L42 6"/><ellipse cx="23" cy="24" rx="19" ry="6" fill="#ffbd5a"/><circle cx="15" cy="20" r="6" fill="white"/><circle cx="15" cy="20" r="2" fill="orange" stroke="none"/><path d="M4 24q18 8 38 0-7 24-30 13Z" fill="#ff7357"/>`,
+  curry: `<ellipse cx="24" cy="29" rx="21" ry="11" fill="white"/><path d="M8 27q3-19 17-11l7 15Z" fill="#fffbe9"/><path d="M16 30q0-13 13-11t11 10q-7 10-24 1Z" fill="#ec933b"/><path d="m25 24 2 1m5 3 2-1"/>`,
+  sweet: `<path d="M6 39v-20l28-7 8 10v17Z" fill="#ffcd74"/><path d="M6 29h36v5H6zm0-10 28-7 8 10-36 4Z" fill="#fff6eb"/><path d="M18 10q9-10 13 1l-6 8Z" fill="#ff5359"/>`,
+  veg: `<path d="M26 19Q8 2 6 39q26-3 26-17Z" fill="#ff9940"/><path d="M24 16q-5-16 6-9 3-8 8 4 12 0 3 8l-11 2Z" fill="#75c863"/><path d="m12 22 6 4m1 3 3 3"/>`,
+  equip: `<path d="M30 5a12 12 0 0 0-12 16L5 34a6 6 0 0 0 9 9l13-14a12 12 0 0 0 15-15l-9 7-7-8Z" fill="#a6aabd"/><circle cx="11" cy="37" r="2"/>`,
+  casino: `<rect x="7" y="7" width="34" height="34" rx="6" fill="#fff"/><path d="M16 15h.5M32 15h.5M16 33h.5M32 33h.5" stroke-width="5"/><circle cx="24" cy="24" r="4" fill="#ed4040"/>`,
+  bar: `<path d="M5 8h38L24 28Zm19 20v12m-9 1h18" fill="#ec798d"/><path d="M10 13h28M29 16l9-13"/><circle cx="29" cy="16" r="4" fill="#b6c764"/>`,
+  ring: `<path d="m11 34 3-5C-5 4 40-6 39 20l-6 18Z" fill="#ff504c"/><path d="M14 29q-9-20 6-9l3 5M9 30l23 6-3 8-22-6Z" fill="#ffefd6"/>`,
+  live: `<path d="M16 34V11L40 5v25m-24-12 24-6" fill="#ffda61" stroke-width="4"/><g fill="#ffda61"><ellipse cx="10" cy="36" rx="7" ry="6"/><ellipse cx="34" cy="31" rx="7" ry="6"/></g>`,
+};
+
+function storefrontHTML({ id, name, note, action, workers = [] }) {
+  const [x, y] = SHOP_LOTS[id];
+  const avatars = workers.map(c => `
+    <span class="shop-worker-avatar" title="${c.name}">${avatarHTML(c.id, 'chars', 28)}${tiredMark(c)}</span>
+  `).join('');
+  return `
+    <button class="shop-building shop-${id}"
+            style="left:${x / 4}%;top:${y / 6.6}%" onclick="${action}">
+      <span class="shop-name">${name}</span>
+      <span class="shop-window">
+        <span class="shop-count">${note}</span>
+        ${SHOP_DECALS[id] ? `<svg aria-hidden="true" viewBox="0 0 48 48">${SHOP_DECALS[id]}</svg>` : ''}
+      </span>
+      <span class="shop-worker-bar">${avatars}</span>
+    </button>
   `;
 }
 
@@ -252,39 +241,11 @@ function toggleWorker(shopId, charId) {
     
   }
   
+  renderShop();
   openShop(shopId);
 }
 
-function openEquipExchange() {
-  const listHTML = STATION_UPGRADES.map(up => {
-    const lv = state.stationUpgrades[up.station] || 0;
-    const isMax = lv >= up.maxLv;
-    const canBuy = !isMax && state.cash >= up.price;
-    return `
-      <div class="equip-item">
-        <div class="equip-info">
-          <div><b>${up.name}</b> Lv.${lv}/${up.maxLv}</div>
-          <div style="font-size:11px;color:#666">当前 ${getStationCapacity(up.station)}</div>
-        </div>
-        <div class="equip-action">
-          <div class="equip-price">${isMax ? '' : up.price + ' 金'}</div>
-          <button ${!canBuy || isMax ? 'disabled' : ''} onclick="buyUpgrade('${up.id}')">${isMax ? '满级' : '升级'}</button>
-        </div>
-      </div>
-    `;
-  }).join('');
-  showModal(`<h3>🔧 设备交易所</h3>${listHTML}`);
-  document.getElementById('modal-btn').textContent = '关闭';
-}
-
-function buyUpgrade(upgradeId) {
-  const up = STATION_UPGRADES.find(u => u.id === upgradeId);
-  if (state.cash < up.price) return;
-  state.cash -= up.price;
-  state.stationUpgrades[up.station]++;
-  renderStatus();
-  openEquipExchange();
-}
+// 设备升级和餐厅装修的交易界面见 ui/exchange.js。
 
 // 拳场 UI 弹窗
 function openBoxingRing() {
@@ -317,13 +278,14 @@ function openBoxingRing() {
 
 // 地下 Live UI
 function openUndergroundLive() {
+  const { setupCost, payout, energyCost, reputationGain } = UNDERGROUND_LIVE;
   showModal(`
     <h3>🎸 地下 Live House</h3>
-    <p style="font-size:12px;color:#666;margin-bottom:12px">黑帮与摇滚的狂欢。消耗全员 30 精力，花费 50000 布置费，换取高额回报。</p>
+    <p style="font-size:12px;color:#666;margin-bottom:12px">黑帮与摇滚的狂欢。消耗全员 ${energyCost} 精力，花费 ${setupCost} 布置费，换取高额回报。</p>
     
     <div class="shop-info" style="background:#222;color:#fff">
       <div class="ledger-row"><span>冷却状态</span><span style="color:${state.liveCooldown>0?'#ff5252':'#4caf50'}">${state.liveCooldown > 0 ? '还剩 ' + state.liveCooldown + ' 周' : '可以举办'}</span></div>
-      <div class="ledger-row"><span>预计收益</span><span style="color:#ffd54f">净赚 100000 金 + 30 声望</span></div>
+      <div class="ledger-row"><span>预计收益</span><span style="color:#ffd54f">净赚 ${payout - setupCost} 金 + ${reputationGain} 声望</span></div>
     </div>
 
     <button style="width:100%;margin-top:12px;background:${state.liveCooldown>0?'#555':'#d32f2f'};color:white" 

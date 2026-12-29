@@ -25,28 +25,28 @@ const BANKRUPT_SCRIPT = {
       portrait: 'leye',
       portraitSide: 'center',
       who: '蕾叶',
-      say: '……所以，我们好像是没钱了。',
+      emotion: '冷汗', say: '……所以，我们好像是没钱了。',
     },
     {
-      text: '沉默。',
+      effect: '压暗', text: '沉默。',
     },
     {
       portrait: 'chisato',
       portraitSide: 'center',
       who: '千樱梨',
-      say: '不可以！怎么可能会失败！',
+      emotion: '震惊', effect: '震动', say: '不可以！怎么可能会失败！',
     },
     {
       portrait: 'ningetsu',
       portraitSide: 'center',
       who: '宁月',
-      say: '店居然可以不赚钱吗，原来如此，世界如此广阔……',
+      emotion: '得意', say: '店居然可以不赚钱吗，原来如此，世界如此广阔……',
     },
     {
       portrait: 'housaki',
       portraitSide: 'center',
       who: '蓬咲',
-      say: '……我的贷款……还不上了……呜呜呜都是因为是这样的底层弱弱的人类，拖了所有人的后腿，所以才变成这样子的吧……',
+      emotion: '沮丧', say: '……我的贷款……还不上了……呜呜呜都是因为是这样的底层弱弱的人类，拖了所有人的后腿，所以才变成这样子的吧……',
     },
     {
       portrait: 'kokono',
@@ -60,7 +60,7 @@ const BANKRUPT_SCRIPT = {
       portrait: 'leye',
       portraitSide: 'center',
       who: '蕾叶',
-      say: '振作……振作起来嘛！只要有 family 在身边，什么样的事情都可以解决……',
+      emotion: '心虚', say: '振作……振作起来嘛！只要有 family 在身边，什么样的事情都可以解决……',
     },
     {
       text: '这种时候了还在那里什么 family 不 family 的。人在无语的时候只能笑了。',
@@ -69,10 +69,10 @@ const BANKRUPT_SCRIPT = {
       portrait: 'kokono',
       portraitSide: 'center',
       who: '心玖',
-      say: '明天开始，只好去当线上客服还债了。',
+      emotion: '无语', say: '明天开始，只好去当线上客服还债了。',
     },
     {
-      text: '头好疼……因为没吃什么像样的东西，眼前逐渐黑了下来。',
+      effect: '压暗', text: '头好疼……因为没吃什么像样的东西，眼前逐渐黑了下来。',
     },
   ],
 };

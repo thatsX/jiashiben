@@ -1,5 +1,8 @@
 function avatarHTML(id, folder, size) {
   size = size || 48;
+  if (folder === 'customers' && GUEST_ART[id]) {
+    return `<div class="avatar" style="width:${size}px;height:${size}px">${guestArtHTML(id)}</div>`;
+  }
   return `
     <div class="avatar" style="width:${size}px;height:${size}px">
       <img src="assets/${folder}/${id}.png"

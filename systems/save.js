@@ -6,12 +6,17 @@
 //   收集存档数据
 // ============================================================
 function collectSaveData() {
-  // 1. 深度拷贝整个 state
-  const stateCopy = JSON.parse(JSON.stringify(state));
-  
-  // 2. 移除不需要保存的动态数据（客人每次读档时重新生成）
-  delete stateCopy.customers;
-  delete stateCopy.night;  // ★ 夜间经营只在当前会话内有效
+  const { customers, night, ...progress } = state;
+  const stateCopy = JSON.parse(JSON.stringify(progress));
+  const specialCustomers = customers
+    .filter(c => c.isSpecial && c.phase !== 'leaving' && c.phase !== 'gone')
+    .map(c => ({
+      id: c.id,
+      talked: c.talked,
+      chairId: c.chairId,
+      visual: c.visual,
+      banquetLevel: c.banquetLevel,
+    }));
 
   // 3. 角色状态
   const charsData = characters.map(c => ({
@@ -47,6 +52,7 @@ function collectSaveData() {
     version: 2,
     timestamp: Date.now(),
     state: stateCopy,
+    specialCustomers,
     characters: charsData,
     shops: shopsData,
     mafiaShops: mafiaShopsData,
@@ -64,38 +70,58 @@ function collectSaveData() {
 //   应用存档数据
 // ============================================================
 function applySaveData(data) {
-  if (!data || !data.state) return false;
+  const savedState = data?.state;
+  if (!savedState || typeof savedState !== 'object' || Array.isArray(savedState)) return false;
 
-  // 1. 恢复 state
-  Object.keys(data.state).forEach(k => {
-    state[k] = data.state[k];
-  });
+  for (const collection of [data.characters, data.shops, data.mafiaShops, data.mafiaQuests, data.specialCustomers]) {
+    if (collection == null) continue;
+    if (!Array.isArray(collection) || collection.some(row => !row || typeof row !== 'object')) {
+      return false;
+    }
+  }
 
-  // 确保某些数组/对象有默认值，防止老存档报错
-  state.microLoans = state.microLoans || [];
-  state.betting = state.betting || [];
-  state.seenAffinityStories = state.seenAffinityStories || [];
-  state.learnedRecipes = state.learnedRecipes || [];
-  state.unlockedPremium = state.unlockedPremium || [];
-  state.stationUpgrades = state.stationUpgrades || { kitchen: 0, wash: 0, front: 0 };
-  state.unlockedMafiaRecipes = state.unlockedMafiaRecipes || [];  // ★ 老存档兼容
-  state.mafiaCharWorkCount = state.mafiaCharWorkCount || {};  // ★ 老存档兼容
-  state.night = null;  // ★ 读档重置夜间经营（懒初始化）
-  state.endlessMode = state.endlessMode || false;
+  // 从新局默认值恢复，缺字段的旧档也不会继承当前局的进度。
+  const restored = createInitialState();
+  for (const [key, defaultValue] of Object.entries(restored)) {
+    if (!Object.hasOwn(savedState, key) || savedState[key] == null) continue;
+    const value = savedState[key];
+    if (Array.isArray(defaultValue)) {
+      if (Array.isArray(value)) restored[key] = value;
+    } else if (defaultValue && typeof defaultValue === 'object') {
+      if (typeof value === 'object' && !Array.isArray(value)) {
+        restored[key] = { ...defaultValue, ...value };
+      }
+    } else if (defaultValue === null || typeof value === typeof defaultValue) {
+      restored[key] = value;
+    }
+  }
+  // 旧版会把其他状态误放进升级对象，恢复时只取三个工位的等级。
+  restored.stationUpgrades = Object.fromEntries(STATION_UPGRADES.map(({station, maxLv}) => {
+    const level = restored.stationUpgrades[station];
+    return [station, Number.isInteger(level) ? Math.min(maxLv, Math.max(0, level)) : 0];
+  }));
+  restored.dinerFit = restoreDinerFit(savedState.dinerFit);
+  restored.homeFurniture = restoreDisplayItems(HOME_FURNITURE, savedState.homeFurniture);
+  restored.familyMemories = restoreFamilyMemories(restored.homeFurniture, savedState.familyMemories);
+  restored.night = null;
+  state = restored;
+  nightCallback = null;
+  characters = CHARACTERS.map(createCharacterEntity);
+  resetShopAndQuestProgress();
 
   // 2. 恢复角色状态
   if (data.characters) {
     data.characters.forEach(sc => {
       const c = characters.find(x => x.id === sc.id);
       if (!c) return;
-      c.current.energy = sc.energy;
-      c.current.affinity = sc.affinity;
-      c.current.task = sc.task;
-      c.current.workShop = sc.workShop;
-      c.current.talkedThisWeek = sc.talkedThisWeek;
-      if (sc.skills) c.skills = [...sc.skills];
-      if (sc.traits) c.traits = { ...sc.traits };
-      if (sc.positionBonus) c.positionBonus = { ...sc.positionBonus };
+      c.current.energy = sc.energy ?? c.current.energy;
+      c.current.affinity = sc.affinity ?? c.current.affinity;
+      c.current.task = sc.task ?? c.current.task;
+      c.current.workShop = sc.workShop ?? c.current.workShop;
+      c.current.talkedThisWeek = sc.talkedThisWeek ?? c.current.talkedThisWeek;
+      if (Array.isArray(sc.skills)) c.skills = [...sc.skills];
+      if (sc.traits) c.traits = { ...c.traits, ...sc.traits };
+      if (sc.positionBonus) c.positionBonus = { ...c.positionBonus, ...sc.positionBonus };
     });
   }
 
@@ -104,8 +130,8 @@ function applySaveData(data) {
     data.shops.forEach(ss => {
       const s = SHOPS.find(x => x.id === ss.id);
       if (!s) return;
-      s.workCount = ss.workCount;
-      s.affinity = ss.affinity;
+      s.workCount = ss.workCount ?? s.workCount;
+      s.affinity = ss.affinity ?? s.affinity;
     });
   }
 
@@ -114,8 +140,8 @@ function applySaveData(data) {
     data.mafiaShops.forEach(ss => {
       const s = MAFIA_SHOPS.find(x => x.id === ss.id);
       if (!s) return;
-      s.workCount = ss.workCount;
-      s.affinity = ss.affinity;
+      s.workCount = ss.workCount ?? s.workCount;
+      s.affinity = ss.affinity ?? s.affinity;
     });
   }
 
@@ -124,14 +150,14 @@ function applySaveData(data) {
     data.mafiaQuests.forEach(sq => {
       const q = MAFIA_QUESTS.find(x => x.id === sq.id);
       if (!q) return;
-      q.current = sq.current;
+      q.current = sq.current ?? q.current;
       if (sq.liveDone !== undefined) q.liveDone = sq.liveDone;
     });
   }
 
   // 5. 刷新 UI 和主题
-  if (typeof updateWorkPositions === 'function') updateWorkPositions();
   if (typeof initHomePositions === 'function') initHomePositions();
+  if (typeof updateWorkPositions === 'function') updateWorkPositions();
 
   // 恢复极道 UI 主题
   const appEl = document.getElementById('app');
@@ -141,17 +167,41 @@ function applySaveData(data) {
     appEl.classList.remove('theme-mafia');
   }
 
-  // 重新生成场景客人
+  // 普通客人重新生成。新版存档保留已经到店的特殊客人。
   state.customers = [];
-  if (typeof spawnNormalCustomer === 'function') {
-    spawnNormalCustomer();
-    spawnNormalCustomer();
-  }
-  if (typeof generateSpecialCustomers === 'function') {
+  spawnNormalCustomer();
+  spawnNormalCustomer();
+  if (data.specialCustomers) {
+    restoreSpecialCustomers(data.specialCustomers);
+  } else {
     generateSpecialCustomers();
   }
 
   return true;
+}
+
+function restoreSpecialCustomers(savedCustomers) {
+  for (const saved of savedCustomers) {
+    const template = saved.id === 'banquet_client'
+      ? getBanquetCustomerTemplate(saved.banquetLevel)
+      : CUSTOMERS.find(c => c.type === 'special' && c.id === saved.id);
+    if (!template || state.customers.some(c => c.id === template.id)) continue;
+
+    const customer = createCustomerFromTemplate(template, true);
+    customer.talked = saved.talked === true;
+    if (typeof saved.visual === 'string' && /^[a-z0-9_]+$/i.test(saved.visual)) {
+      customer.visual = saved.visual;
+    }
+
+    const chair = CHAIRS.find(ch => ch.id === saved.chairId);
+    if (chair && !state.customers.some(c => c.chairId === chair.id)) {
+      customer.chairId = chair.id;
+      customer.position = { x: chair.x, y: chair.y };
+      customer.phase = 'seated';
+      customer.timer = Infinity;
+    }
+    state.customers.push(customer);
+  }
 }
 
 // ============================================================

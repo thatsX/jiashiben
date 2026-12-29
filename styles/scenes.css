@@ -8,139 +8,6 @@
   padding: 0;
 }
 
-#scene-restaurant {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-  background-color: #ffe6b3;
-  background-image: url('../assets/bg/restaurant.png');
-  background-size: cover;
-  background-position: center;
-}
-
-.scene-back-zone {
-  position: absolute;
-  left: 0; right: 0;
-  top: 0;
-  height: 33%;
-  background: linear-gradient(to bottom,
-              rgba(80, 50, 20, 0.35),
-              rgba(80, 50, 20, 0.15));
-  pointer-events: none;
-}
-
-.scene-divider {
-  position: absolute;
-  left: 0; right: 0;
-  top: 33%;
-  height: 4px;
-  background: #6d4c2a;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
-  pointer-events: none;
-  z-index: 1;
-}
-
-.scene-status-panel {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 20;
-  background: rgba(255, 255, 255, 0.88);
-  border: 1px solid #333;
-  border-radius: 6px;
-  padding: 5px 8px;
-  font-size: 10px;
-  line-height: 1.5;
-  min-width: 110px;
-  max-width: 150px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
-  pointer-events: none;
-}
-.scene-status-panel .row {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-}
-.scene-status-panel .label { color: #666; }
-.scene-status-panel .value { font-weight: bold; color: #333; }
-.scene-status-panel .row.warn .value { color: #ff9800; }
-.scene-status-panel .row.danger .value { color: #d32f2f; }
-
-.scene-menu-btn {
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  z-index: 20;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: bold;
-  background: #ffd54f;
-  border: 2px solid #333;
-  border-radius: 6px;
-  cursor: pointer;
-  font-family: inherit;
-}
-.scene-menu-btn:hover { background: #ffca28; }
-
-.home-bottom-bar {
-  padding: 8px 12px;
-  background: #fdf6e3;
-  border-top: 2px solid #333;
-  flex-shrink: 0;
-}
-.settle-btn { width: 100%; }
-
-/* 场景图层 */
-.layer-stations-back,
-.layer-stations-front,
-.layer-tables,
-.layer-chairs,
-.layer-chars,
-.layer-customers {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.layer-tables   { z-index: 2; }
-.layer-chairs   { z-index: 3; }
-.layer-stations-back { z-index: 3; }
-.layer-customers { z-index: 4; }
-.layer-chars    { z-index: 5; }
-.layer-stations-front { z-index: 6; }
-
-/* 桌子 / 椅子 */
-.table {
-  position: absolute;
-  width: 60px;
-  height: 40px;
-  transform: translate(-50%, -50%);
-  background: #d2a679;
-  border: 3px solid #8b5a2b;
-  border-radius: 8px;
-  box-shadow: 0 4px 0 rgba(0,0,0,0.15);
-}
-.table::before {
-  content: '';
-  position: absolute;
-  left: 50%; top: 50%;
-  width: 60%; height: 4px;
-  transform: translate(-50%, -50%);
-  background: rgba(139, 90, 43, 0.4);
-  border-radius: 2px;
-}
-
-.chair {
-  position: absolute;
-  width: 24px;
-  height: 24px;
-  transform: translate(-50%, -50%);
-  background: #a0522d;
-  border: 3px solid #5d2f0a;
-  border-radius: 6px;
-  box-shadow: 0 3px 0 rgba(0,0,0,0.15);
-}
-
 .scene-empty {
   position: absolute;
   top: 60%; left: 50%;
@@ -157,270 +24,174 @@
 }
 
 /* ============================================================
-   家庭页
-   ============================================================ */
-#scene-home {
-  position: relative;
-  width: 100%;
-  height: 380px;
-  border: 2px solid #333;
-  border-radius: 8px;
-  overflow: hidden;
-  background-color: #d4e6ff;
-  background-image: url('../assets/bg/home.png');
-  background-size: cover;
-  background-position: center left;
-}
-.scene-floor {
-  position: absolute;
-  left: 0; right: 0;
-  bottom: 0;
-  height: 40%;
-  background:
-    repeating-linear-gradient(90deg,
-      transparent 0,
-      transparent 40px,
-      rgba(0,0,0,0.05) 40px,
-      rgba(0,0,0,0.05) 42px);
-  pointer-events: none;
-}
-
-/* ============================================================
    商店街
    ============================================================ */
-#page-shop.active {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 0;
-}
+#page-shop.active { height: 100%; overflow-y: auto; }
 
+/* 底图的六块地，右下角家具店门前留给小公园。店面坐标在 ui/shop.js。 */
 #scene-shop {
-  flex: 1;
   position: relative;
+  isolation: isolate;
+  height: 100%;
+  min-height: 490px;
+  container-type: size;
   overflow: hidden;
-  background-color: #cfe3c1;
-  background-image: url('../assets/bg/shop.png');
-  background-size: cover;
-  background-position: center;
+  background: #a5ce86;
 }
-
-.shop-road {
+#scene-shop::before {
+  content: '';
   position: absolute;
-  background: #a0a0a0;
-  opacity: 0.35;
-  pointer-events: none;
+  inset: 0;
+  background: url('../assets/bg/street.svg') center / 100% 100% no-repeat;
+  z-index: -1;
 }
-.shop-road-h {
-  left: 0; right: 0;
-  top: 50%;
-  height: 12%;
-  transform: translateY(-50%);
-}
-.shop-road-v {
-  top: 0; bottom: 0;
+.theme-mafia #scene-shop::before { filter: saturate(.63) brightness(.58) hue-rotate(47deg); }
+#scene-shop .street-sign {
+  position: absolute;
   left: 50%;
-  width: 12%;
-  transform: translateX(-50%);
+  top: 9px;
+  z-index: 1;
+  padding: 3px 14px;
+  background: #355792;
+  color: #fff;
+  border: 2px solid white;
+  box-shadow: 1px 2px var(--ink);
+  transform: translateX(-50%) rotate(-2deg);
+  font-size: clamp(12px, 3.7cqw, 17px);
+  white-space: nowrap;
+  font-weight: 900;
+  letter-spacing: .1em;
 }
-
+.street-sign::before { content: '← '; }
+.street-sign::after { content: ' →'; }
 .shop-building {
-  position: relative;
-  overflow: visible;
+  --paint: #cc3331;
+  position: absolute;
   transform: translate(-50%, -50%);
-  width: 90px;
-  height: 70px;
-  background: #9e9e9e;
-  border: 3px solid #333;
-  border-radius: 8px;
+  z-index: 1;
+  width: 32%;
+  height: 16%;
+  padding: 0;
+  background: #ffe4ac;
+  border: 2px solid var(--ink);
+  box-shadow: 0 4px #614444, 4px 10px #27353d40;
+  transition: transform .15s;
+  border-radius: 5px 5px 1px 1px;
+}
+.shop-building:hover { background: #fff1d5; transform: translate(-50%, calc(-50% - 3px)); }
+.shop-curry { --paint: #a95514; }
+.shop-sweet { --paint: #bd4979; }
+.shop-veg { --paint: #197856; }
+.shop-equip { --paint: #3b4980; border-radius: 1px; }
+#scene-shop .shop-name {
+  display: grid;
+  height: 36%;
+  place-items: center;
+  background: var(--paint);
+  color: white;
+  font-size: clamp(14px, min(4.7cqw,3.1cqh), 22px);
+  font-weight: 900;
+  letter-spacing: .09em;
+  text-shadow: 1px 1px #0006;
+}
+.shop-building::before {
+  content: '';
+  position: absolute;
+  top: 34%;
+  left: -6%;
+  width: 112%;
+  height: 15%;
+  box-sizing: border-box;
+  background: repeating-linear-gradient(90deg, var(--paint) 0 9.1%, #fff7d8 9.1% 18.2%);
+  border: 2px solid var(--ink);
+  border-radius: 3px 3px 6px 6px;
+  box-shadow: 0 3px #2a294c45;
+  z-index: 1;
+}
+.shop-window {
+  position: relative;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  text-align: center;
-  padding: 4px;
-  box-shadow: 0 4px 0 rgba(0,0,0,0.2);
-  transition: transform 0.15s;
-  z-index: 2;
+  height: 64%;
+  padding: 9% 5% 1%;
+  background:
+    linear-gradient(90deg, transparent 56%, #54433e 56% 59%, transparent 59%),
+    linear-gradient(120deg, transparent 38%, #fff7 38% 43%, transparent 43% 48%, #fff7 48% 51%, transparent 51%),
+    #9dcdd7;
+  border: 5px solid #ffdda0;
 }
-.shop-building:hover {
-  transform: translate(-50%, -50%) scale(1.05);
-  background: #b0b0b0;
+.shop-window svg {
+  position: absolute;
+  width: 34%;
+  height: 78%;
+  bottom: 0;
+  right: 4%;
+  transform: rotate(8deg);
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(1px 2px white);
 }
-.shop-name {
-  font-size: 13px;
+#scene-shop .shop-count {
+  padding: 2px 4px;
+  box-shadow: 1px 1px #674043;
+  font-size: clamp(10px, 1.5dvh, 13px);
   font-weight: bold;
-  color: #fff;
-  text-shadow: 1px 1px 0 #333;
+  transform: rotate(-5deg);
+  background: #fff6c6;
+  color: #7d2e27;
+  white-space: nowrap;
 }
-.shop-count {
-  font-size: 10px;
-  color: #eee;
-  margin-top: 4px;
+/* 设备铺是蓝色铁皮仓库，卷闸门和黄黑警示条区别于打工店。 */
+#scene-shop .shop-equip::before {
+  top: 38%;
+  height: 8%;
+  width: 104%;
+  left: -2%;
+  border: 1px solid #342a27;
+  border-radius: 0;
+  background: repeating-linear-gradient(-45deg, #342a27 0 6px, #ffe167 6px 12px);
 }
-
-/* ============================================================
-   音响
-   ============================================================ */
-.music-speaker {
+#scene-shop .shop-equip .shop-name {
+  background: #28436c;
+  height: 40%;
+  font-size: clamp(13px, min(4.2cqw, 2.8cqh), 20px);
+}
+#scene-shop .shop-equip .shop-window {
+  height: 60%;
+  background: repeating-linear-gradient(#abbac6 0 3px, #d3e1e8 3px 6px);
+  border-color: #4c6076;
+}
+#scene-shop .shop-equip .shop-count {
+  background: #ffe060;
+  color: var(--ink);
+  transform: rotate(2deg);
+  padding: 2px;
+}
+.shop-worker-bar {
   position: absolute;
-  left: 4%;
-  bottom: 4%;
-  width: 52px;
-  height: 52px;
-  cursor: pointer;
-  z-index: 25;
+  bottom: -16px;
+  right: -4px;
+  z-index: 2;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.9);
-  border: 2px solid #333;
-  border-radius: 10px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.25);
-  transition: transform 0.15s, background 0.15s;
-  overflow: hidden;
 }
-.music-speaker:hover {
-  transform: scale(1.08);
-  background: #ffd54f;
-}
-.music-speaker img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-}
-.music-speaker .speaker-fallback {
-  display: none;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  font-size: 28px;
-}
-.music-speaker.playing::after {
-  content: '♪';
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  background: #4caf50;
-  color: #fff;
-  font-size: 12px;
-  width: 18px;
-  height: 18px;
+.shop-worker-avatar {
+  margin-left: -6px;
+  border: 2px solid var(--ink);
   border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: musicPulse 1.2s ease-in-out infinite;
+  box-shadow: 1px 2px #0006;
 }
+.theme-mafia .shop-building { --paint: #494476; border-color: #ffe69a; }
+.theme-mafia .shop-window { background-color: #8d769c; border-color: #372a3c; }
+.theme-mafia .shop-ring { --paint: #9d2539; }
+.theme-mafia .shop-casino { --paint: #8c436b; }
+.theme-mafia .shop-live { --paint: #21666b; }
+
 @keyframes musicPulse {
   0%, 100% { transform: scale(1); opacity: 1; }
   50%      { transform: scale(1.25); opacity: 0.8; }
-}
-
-/* ============================================================
-   岗位台
-   容器 = 点击区域（透明）
-   图片 = 视觉
-   ============================================================ */
-.station {
-  position: absolute;
-  transform: translate(-50%, -100%);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
-  border: none;
-  transition: transform 0.15s, filter 0.15s;
-  user-select: none;
-  pointer-events: auto;
-  overflow: hidden;
-}
-.station:hover {
-  transform: translate(-50%, -100%) scale(1.05);
-  filter: brightness(1.15);
-}
-
-.station-img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-}
-
-.station-fallback {
-  display: none;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  font-weight: bold;
-  color: #fff;
-  text-shadow: 1px 1px 0 #333;
-  letter-spacing: 1px;
-  border: 3px solid #333;
-  border-radius: 6px;
-}
-.station.kitchen .station-fallback { background: #a05a2c; }
-.station.wash    .station-fallback { background: #4a7a9c; }
-.station.front   .station-fallback { background: #8a6d3b; }
-
-/* ============================================================
-   商店街：打工头像条
-   ============================================================ */
-.shop-worker-bar {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  display: flex;
-  gap: 2px;
-  z-index: 5;
-  pointer-events: none;
-}
-
-.shop-worker-avatar {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.35);
-  overflow: hidden;
-  background: #eee;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.shop-worker-avatar .avatar {
-  width: 100% !important;
-  height: 100% !important;
-}
-.shop-worker-avatar .avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* ============================================================
-   设备交易所建筑（特殊样式）
-   ============================================================ */
-.shop-building.equip-building {
-  background: #7b5ea7;
-  border-color: #333;
-}
-.shop-building.equip-building:hover {
-  background: #8d6fb5;
-}
-.shop-building.equip-building .shop-name {
-  font-size: 12px;
-}
-.shop-building.equip-building .shop-count {
-  color: #e8ddf0;
 }
 
 /* ============================================================

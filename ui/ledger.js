@@ -48,6 +48,7 @@ function renderLedger() {
     ? state.ledger.slice().reverse().map(r => `
         <div class="week-record">
           <div class="week-record-title">第 ${r.week} 周</div>
+          ${fitBonusText(r.renovation) ? `<div class="ledger-row"><span>装修加成</span><span>${fitBonusText(r.renovation)}</span></div>` : ''}
           <div class="ledger-row"><span>营业额</span><span>${r.revenue}</span></div>
           <div class="ledger-row"><span>食材成本</span><span>-${r.foodCost}</span></div>
           <div class="ledger-row"><span>店铺固定</span><span>-${r.fixedCost}</span></div>

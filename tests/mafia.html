@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="../">
+<title>家是本 · 极道小游戏试玩</title>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/diner.css">
+<link rel="stylesheet" href="styles/mafia-games.css">
+<link rel="stylesheet" href="styles/nest.css">
+<link rel="stylesheet" href="styles/mafia-tasks.css">
+<link rel="stylesheet" href="styles/mafia-bar.css">
+<style>
+#app {display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+nav {padding:6px;display:flex;align-items:center;gap:5px;background:#352837;font-size:12px}
+nav b {margin-right:auto;color:#fff} @media(max-width:390px){nav b{display:none}nav button{flex:auto}}
+nav select {min-width:0;width:5em;border-radius:5px;padding:5px 0}
+nav button {white-space:nowrap;padding:5px 4px;font-size:13px}
+nav button[aria-pressed="true"] {background:#ffe05c}
+nav button[aria-pressed="false"] {background:#fffaef}
+main {position:relative}
+</style>
+</head>
+<body>
+<div id="app" class="theme-mafia">
+  <nav><b>试玩</b>
+    <button id="meeting" onclick="tryMission('meeting')">教父的家训</button>
+    <button id="battle" onclick="tryMission('battle')">决战 NEST</button>
+    <button id="book" onclick="tryMission('book')">账本</button>
+    <select aria-label="其他任务" id="cases" onchange="tryMission(this.value)">
+      <option disabled selected value="">任务</option>
+    </select>
+  </nav>
+  <main>
+    <div id="modal"><div id="modal-box"><div id="modal-text"></div><button id="modal-btn"></button></div></div>
+  </main>
+</div>
+<script src="data/characters.js"></script>
+<script src="data/mafia-games.js"></script>
+<script src="systems/arcade.js"></script>
+<script src="ui/arcade.js"></script>
+<script src="systems/minigame.js"></script>
+<script src="systems/mafia-games.js"></script>
+<script src="ui/modal.js"></script>
+<script src="ui/mafia-games.js"></script>
+<script src="systems/mafia-tasks.js"></script>
+<script src="ui/mafia-bar.js"></script>
+<script src="ui/mafia-tasks.js"></script>
+<script src="systems/nest.js"></script>
+<script src="ui/nest-art.js"></script>
+<script src="ui/nest.js"></script>
+<script>
+const cases=document.getElementById('cases');
+for (const [id,spec] of Object.entries(MAFIA_TASKS)) if(id!=='C') cases.add(new Option(spec.title,id));
+cases.add(new Option('旧版对账','classic'));
+function tryMission(kind) {
+  cases.value=kind;
+  stopArcade();
+  mgState = null;
+  mafiaGame = null;
+  document.getElementById('modal').classList.remove('mission');
+  for(const id of ['book','battle','meeting']) document.getElementById(id).setAttribute('aria-pressed',kind===id);
+  if (kind==='meeting') return startKokonoMinigame(() => tryMission(kind));
+  startMafiaGame(kind==='classic'?createBookCase():kind==='battle'?createNestBattle():createTaskGame(kind==='book'?'C':kind), (won, reason) => {
+    const result = kind!=='battle'?'试玩结束！正式游戏将接回原剧情。':won?'守住了！正式游戏将播放极道结局。':reason+'正式游戏会回到日常经营。';
+    showModal('<h3>'+result+'</h3>');
+    const btn = document.getElementById('modal-btn');
+    btn.textContent = '再玩一次';
+    btn.onclick = () => tryMission(kind);
+  });
+}
+const page=location.hash.slice(1);
+tryMission(['battle','book','classic',...Object.keys(MAFIA_TASKS)].includes(page)?page:'meeting');
+</script>
+</body>
+</html>

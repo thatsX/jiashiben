@@ -1,0 +1,224 @@
+/* 街角公园后面的木头铺子 */
+#scene-shop .shop-furniture {
+  --paint: #266758; height: 14%; border-radius: 6px 6px 0 0;
+  background: #bb7541; border-color: #4c312e;
+}
+#scene-shop .shop-furniture .shop-name {
+  height: 40%; font-size: clamp(13px,min(4.1cqw,2.9cqh),20px);
+  background: repeating-linear-gradient(0deg,#865032 0 4px,#985835 4px 6px);
+  color: #fff6c7;
+}
+#scene-shop .shop-furniture::before {
+  top: 38%; height: 12%; width: 108%; left: -4%; border-radius: 0;
+  background: #3b856c; box-shadow: inset 0 -2px #1b5945,0 3px #62362945;
+}
+#scene-shop .shop-furniture .shop-window {
+  height: 60%; border: 3px solid #83472b; padding-top: 7%;
+  background: repeating-linear-gradient(90deg,#ffdaa2 0 9%, #f1bf87 9% 11%);
+}
+#scene-shop .shop-furniture .shop-count { background: #fff4df; color: #266758; }
+#scene-shop .shop-equip .shop-count { max-width: 61%; font-size: clamp(9px,2.35cqw,12px); white-space: normal; line-height: 1.1; }
+.family-actions { margin-top: 9px; display: flex; gap: 8px; }
+.family-actions button { flex: 1; font-size: 13px; padding: 7px 4px; background: #fee8ad; color: #392934; }
+#family-wishes { background: #aee3cb; }
+#family-wishes strong {
+  display: block; margin: 3px auto 0; width: fit-content; background: #a2292e;
+  padding: 1px 7px; color: white; font-size: 11px; border-radius: 9px;
+}
+
+/* 贴在冰箱上的横线纸，购买回执和愿望单共用。 */
+#modal #modal-box:has(.wish-paper) {
+  background: #fffae9 !important; border: 3px solid #402d32; border-radius: 5px;
+  display: flex; flex-direction: column; overflow: hidden;
+  padding: 10px 13px; max-height: 93dvh; color: #402d32 !important;
+}
+#modal-text:has(.wish-paper) { overflow-y: auto; overscroll-behavior: contain; }
+#modal .wish-paper, #modal .wish-paper :is(div,b,small) { color: #402d32; }
+.wish-paper {
+  background: repeating-linear-gradient(transparent 0 23px,#7493a526 23px 24px);
+  padding: 6px 2px; line-height: 1.55; font-size: 14px;
+}
+.wish-head, .wish-entry-head, .wish-links, .wish-dialogue, .wish-prop { display: flex; align-items: center; gap: 7px; }
+.wish-head { justify-content: space-between; margin: 0 0 9px; }
+.wish-head h3 {
+  background: #ffdf61; padding: 1px 8px; transform: rotate(-2deg);
+  box-shadow: 2px 2px #382935; font-size: 18px; margin: 0; color: #382935;
+}
+#modal .wish-head b, .wish-reward {
+  border: 2px solid #ac3936; color: #ac3936; font-size: 13px; font-weight: bold;
+  transform: rotate(2deg); padding: 1px 6px; border-radius: 3px;
+}
+.wish-entry { border-top: 1px dashed #ae8465; margin-top: 8px; padding: 6px 0 1px; }
+.wish-entry-head .furn-art { width: 31px; height: 30px; }
+.wish-entry-head small { margin-left: auto; font-weight: bold; }
+.wish-dialogue b, .wish-quote b { margin-right: 6px; background: #fce3a3; padding: 0 3px; }
+.wish-quote { margin: 3px 0; font-size: 13px; }
+.wish-links { flex-wrap: wrap; margin-top: 5px; }
+#modal .wish-links button {
+  color: #225248; background: #d8f2e0; border: 1.5px solid #225248;
+  padding: 3px 8px; font-size: 12px; border-radius: 4px; box-shadow: 1px 1px #225248;
+}
+.wish-prop { justify-content: center; margin: 14px 0 10px; font-weight: bold; }
+.wish-prop .furn-art { width: 48px; height: 52px; }
+.wish-caption { text-align: center; font-size: 13px; padding: 6px 4px; }
+.wish-dialogue { margin: 10px 0; }
+.wish-dialogue img { width: 53px; height: 58px; object-fit: contain; flex-shrink: 0; }
+.wish-dialogue div { background: #fffef7; border: 1.5px solid #4d3736; border-radius: 10px 10px 10px 0; padding: 7px; box-shadow: 2px 2px #53363338; }
+#modal .wish-reward { text-align: center; margin: 18px auto 4px; width: fit-content; transform: rotate(-2deg); color: #ac3936; }
+#modal-box:has(.wish-paper) #modal-btn { flex: none; margin-top: 5px; }
+
+/* 商品卡和客厅试摆 */
+.room-sample {
+  margin-top: 9px; overflow: hidden;
+  border: 2px solid #422e34; border-bottom: none; border-radius: 7px 7px 0 0;
+  background: repeating-linear-gradient(90deg,#704436 0 12px,#643c32 12px 14px);
+}
+.room-sample .living-room { width: min(100%,36dvh); margin: auto; }
+.room-sample .tea-item:disabled { opacity: 1; }
+.room-sample .tea-item span { white-space: nowrap; font-size: 3cqw; }
+.furn-art { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.furniture-catalog .furn-choice {
+  padding: 6px; display: grid; align-items: center; text-align: left;
+  grid-template-columns: 35% 1fr; column-gap: 6px; line-height: 1.3;
+}
+.furn-choice .furn-art { height: clamp(36px,12cqw,53px); grid-row: span 3; }
+.furniture-catalog .fit-pay { background: #246853; }
+.furniture-catalog .fit-pay:disabled { background: #ebe5d4; }
+@media (max-height: 680px) {
+  .room-sample .living-room { width: 31dvh; }
+  .furniture-catalog .furn-choice { padding: 4px; }
+}
+
+/* 家具沿墙排布，沙发和茶几保留原来的点击区域。 */
+.living-room .room-item {
+  position: absolute; z-index: 2; padding: 0; background: transparent;
+  border: none; box-shadow: none; filter: drop-shadow(1px 2px 0 #36232a59);
+}
+.room-item:hover, .room-item:focus-visible { filter: drop-shadow(0 0 3px #fff2a7); }
+.item-kumquat { left: 1%; width: 13%; height: 24%; bottom: 42%; }
+.item-fan { right: .6%; width: 13%; height: 25%; bottom: 42%; }
+.item-shelf { right: 22%; width: 16%; height: 15%; top: 3%; }
+.living-room .item-tv { left: 34%; width: 32%; height: 24%; bottom: -16%; z-index: 3; }
+.new-fruit, .tree-rain, .fan-air { opacity: 0; }
+.living-room:has([data-using="tv"]) .tv-power { fill: #b7ff76; }
+.living-room:has([data-using="tv"]) .item-tv::before {
+  content: ''; position: absolute; inset: -26% -10% 26%; z-index: -1;
+  background: radial-gradient(ellipse, #c3fbffcf, #b5eff400 70%);
+  pointer-events: none; animation: screen-light 2.6s ease-in-out infinite alternate;
+}
+@keyframes screen-light { to { opacity: .6; filter: hue-rotate(66deg); } }
+.at-home[data-using]:not([data-using=""]) .life-bubble { background: #fff0ad; }
+.at-home[data-using="shelf"] .held-object { --cover: #861c27; --read: 3.5s; }
+#scene-home .at-home[data-using="shelf"] .life-bubble {
+  background: #972431; color: #fff3b4; font-weight: 900; border-radius: 3px;
+}
+.at-home[data-using="shelf"] img { animation: manga-rally 3.5s 2; }
+@keyframes manga-rally {
+  30% { transform: rotate(4deg) translateY(3%); }
+  45%, 63% { transform: translateY(-6%) rotate(-4deg); filter: drop-shadow(0 0 4px #ff6616); }
+  55% { transform: translateY(-2%) rotate(2deg); }
+}
+.living-room:has([data-using="shelf"]) .shelf-comic { animation: borrow-comic 7.4s both; }
+@keyframes borrow-comic {
+  0%, 100% { transform: none; opacity: 1; }
+  7%, 94% { transform: translateY(-8px) rotate(-5deg); opacity: 1; }
+  11%, 90% { transform: translateY(-11px); opacity: 0; }
+}
+:is([data-activity="watering"],[data-activity="watching"],[data-activity="cooling"]) .held-object {
+  background: none; box-shadow: none; border: none; padding: 0; transform: none;
+}
+/* 坐标相对同一个 room-stage。浇水结束后由原座位接管，途中换人也能折返。 */
+.room-stage .at-home { transition: left .85s ease-in-out, top .85s ease-in-out; }
+.room-stage .at-home[data-activity="watering"] {
+  left: 18%; top: 55%; z-index: 4; pointer-events: none;
+}
+/* 水壶压在树前面，点击壶嘴下方仍能点到盆栽，点击人物仍查看状态。 */
+.at-home[data-activity="watering"]::after {
+  content: ''; position: absolute; inset: 0 0 0 34%; pointer-events: auto;
+}
+#scene-home-chars:has([data-activity="watering"]:not([data-char-id="leye"])) [data-char-id="leye"] { left: 36%; }
+#scene-home-chars:has([data-activity="watering"]:not([data-char-id="leye"])) [data-char-id="chisato"]:not([data-activity="watering"]) { left: 56%; }
+[data-activity="watering"] .held-object { width: 50%; left: 2%; bottom: 6%; animation: pour-water 2.7s 1s 2; }
+[data-activity="watering"] img { animation: tend-plant 2.7s 1s 2; }
+@keyframes pour-water {
+  24%, 64% { transform: translate(-10%,-28%) rotate(-32deg); }
+}
+@keyframes tend-plant { 27%, 61% { transform: translate(-3%,3%) rotate(-7deg); } }
+[data-activity="watering"] .tree-rain { animation: rain-on-tree 2.7s 1s 2; }
+.living-room:has([data-using="kumquat"]) .tree-crown {
+  transform-origin: 40px 72px; animation: grow-leaves 2.7s 1s 2;
+}
+.living-room:has([data-using="kumquat"]) .new-fruit { animation: ripen 7.4s both; }
+@keyframes rain-on-tree {
+  0%, 24%, 47% { transform: translateY(-5px); opacity: 0; }
+  31%, 54% { opacity: 1; }
+  46%, 70%, 100% { transform: translateY(17px); opacity: 0; }
+}
+@keyframes grow-leaves { 44% { transform: rotate(-5deg); } 70% { transform: rotate(5deg); } }
+@keyframes ripen { 0%, 45% { opacity: 0; } 55%, 100% { opacity: 1; } }
+.living-room:has([data-using="fan"]) .fan-blades {
+  transform-origin: 42px 42px; animation: fan-spin .85s linear infinite;
+}
+.living-room:has([data-using="fan"]) .fan-air,
+[data-activity="cooling"] .held-object { animation: cool-breeze 1.8s infinite; }
+[data-activity="cooling"] .held-object { width: 35%; right: 0; bottom: 24%; }
+[data-activity="cooling"] img { animation: lean-back 3.6s 2; }
+@keyframes fan-spin { to { transform: rotate(360deg); } }
+@keyframes cool-breeze {
+  from { opacity: 0; transform: translateX(5%); }
+  35% { opacity: .88; }
+  to { opacity: 0; transform: translateX(-35%); }
+}
+@keyframes lean-back {
+  33%, 58% { transform: translateX(-4%) rotate(-6deg); }
+  45% { transform: translateX(-6%) rotate(-9deg); }
+}
+[data-activity="watching"] .held-object { width: 21%; right: 22%; bottom: 6%; animation: change-channel 7.4s; }
+[data-activity="watching"] img { animation: follow-show 2.2s .7s 3; }
+@keyframes follow-show { 52% { transform: translateY(3%) rotate(4deg); } }
+@keyframes change-channel {
+  0%, 100% { transform: translateY(15%) rotate(30deg); }
+  6%, 13%, 91%, 95% { transform: translateY(-19%) rotate(-15deg); }
+  20%, 80% { transform: rotate(16deg); }
+}
+/* 同一局的手柄和胜负反应。动作只改立绘和道具，保留原本的点击位置。 */
+[data-char-id="leye"] { --pad: #ff9238; --play-offset: -.7s; }
+[data-char-id="chisato"] { --pad: #ff99ad; --play-offset: -.2s; }
+[data-char-id="housaki"] { --pad: #b7b8f7; --play-offset: -1.15s; }
+:is([data-activity="gaming"],[data-activity="victory"],[data-activity="defeat"]) .held-object {
+  background: none; box-shadow: none; padding: 0; border: none;
+  width: 56%; right: 22%; bottom: 3%; transform: none;
+}
+[data-activity="gaming"] img { animation: tv-play 1.72s var(--play-offset) ease-in-out infinite; }
+[data-activity="gaming"] .held-object { animation: tv-tap .64s var(--play-offset) infinite; }
+[data-activity="gaming"] .pad-key { animation: hit-button .44s var(--play-offset) infinite; }
+@keyframes tv-play {
+  18%, 34% { transform: translate(-3%,4%) rotate(-6deg); }
+  64%, 78% { transform: translate(4%,1%) rotate(6deg); }
+}
+@keyframes tv-tap {
+  25% { transform: translateY(-9%) rotate(8deg); }
+  70% { transform: translateY(5%) rotate(-7deg); }
+}
+@keyframes hit-button { 50% { fill: #fffbd1; } }
+.at-home[data-activity="victory"] .life-bubble { background: #ffe148; transform: translate(-50%,-24%) rotate(6deg); }
+.at-home[data-activity="defeat"] .life-bubble { background: #d3def4; }
+[data-activity="victory"] img, [data-activity="victory"] .held-object { animation: won-game .7s 3; }
+@keyframes won-game {
+  16% { transform: translateY(5%); }
+  43% { transform: translateY(-16%) rotate(-6deg); }
+  72% { transform: translateY(1%) rotate(3deg); }
+}
+[data-activity="defeat"] img { animation: lost-game .85s both; }
+[data-activity="defeat"] .held-object { transform: translateY(25%) rotate(15deg); transition: transform .5s; }
+@keyframes lost-game {
+  20% { transform: translateY(-3%); }
+  to { transform: translateY(7%) rotate(9deg); filter: saturate(.54) brightness(.87); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-stage .at-home { transition: none; }
+  .living-room .room-item *, .living-room .room-item::before, .pad-key, .tree-rain { animation: none !important; }
+  .living-room:has([data-using="kumquat"]) .new-fruit,
+  .living-room:has([data-using="fan"]) .fan-air { opacity: 1; }
+  .living-room:has([data-using="shelf"]) .shelf-comic { opacity: 0; }
+}

@@ -2,9 +2,6 @@
    systems/mafia.js —— 极道系统逻辑
    ============================================================ */
 
-let pendingMafiaCutscene = null;
-let isInFinalBattle = false;
-
 function enterMafiaLine() {
   state.isMafia = true;
   state.cash -= 20000; 
@@ -25,7 +22,7 @@ function enterMafiaLine() {
   document.getElementById('app').classList.add('theme-mafia');
   
   renderStatus();
-  alert('当天晚上，店被砸了。\n损失 20000 金，全员精力 -20。\n蕾叶决定去极道讨个说法！\n\n新目标：去极道酒吧打工 1 次。');
+  alert(`当天晚上，店被砸了。\n损失 20000 金，全员精力 -20。\n蕾叶决定去极道讨个说法！\n\n新目标：${MAFIA_QUESTS[0].desc}`);
 }
 
 function failMafiaLine(reason) {
@@ -128,15 +125,18 @@ function doImmediateBet(fighterId, amount) {
 
 // Live 推进
 function hostUndergroundLive() {
+  const { setupCost, payout, energyCost, reputationGain, cooldownWeeks } = UNDERGROUND_LIVE;
   if (state.liveCooldown > 0) { alert(`地下 Live House 冷却中，还需等待 ${state.liveCooldown} 周。`); return; }
-  if (state.cash < 50000) { alert('布置场地需要 50000 金，现金不足！'); return; }
-  if (!characters.every(c => c.current.energy >= 30)) { alert('全员精力必须≥30才能举办Live。'); return; }
+  if (state.cash < setupCost) { alert(`布置场地需要 ${setupCost} 金，现金不足！`); return; }
+  if (!characters.every(c => c.current.energy >= energyCost)) {
+    alert(`全员精力必须≥${energyCost}才能举办Live。`);
+    return;
+  }
 
-  state.cash -= 50000;
-  characters.forEach(c => c.current.energy -= 30);
-  state.cash += 150000;
-  state.mafiaRep += 50;
-  state.liveCooldown = 3;
+  characters.forEach(c => c.current.energy -= energyCost);
+  state.cash += payout - setupCost;
+  state.mafiaRep += reputationGain;
+  state.liveCooldown = cooldownWeeks;
   
   // 推进任务
   const q = MAFIA_QUESTS[state.mafiaQuestIdx];
@@ -146,55 +146,18 @@ function hostUndergroundLive() {
   
   renderStatus();
   closeModal();
-  alert('🎸 地下 Live 大成功！\n净赚 100000 金，极道声望 +50。');
+  renderCurrentPage();
+  alert(`🎸 地下 Live 大成功！\n净赚 ${payout - setupCost} 金，极道声望 +${reputationGain}。`);
 }
 
 // ============================================================
-//   决战 QTE
-// ============================================================
 function startFinalBattle() {
-  isInFinalBattle = true;
-  let timeLeft = 5.0;
-  let hits = 0;
-  const targetHits = 15;
-  
-  showModal(`
-    <div style="text-align:center;padding:20px 0">
-      <h2 style="color:#b8860b">决战 NEST</h2>
-      <p style="margin:10px 0;font-size:13px">击败老爹的安保部队！疯狂点击下方按钮！</p>
-      <div style="font-size:28px;font-weight:bold;color:#d32f2f;margin-bottom:10px" id="qte-timer">5.00s</div>
-      <button id="qte-btn" style="width:100%;height:100px;font-size:24px;background:#b8860b;color:#000;border:4px solid #000" onclick="qteHit()">连击！(0/${targetHits})</button>
-    </div>
-  `);
-  document.getElementById('modal-btn').style.display = 'none';
-
-  window.qteHit = function() {
-    if (!isInFinalBattle) return;
-    hits++;
-    document.getElementById('qte-btn').textContent = `连击！(${hits}/${targetHits})`;
-    if (hits >= targetHits) {
-      isInFinalBattle = false;
-      clearInterval(qteTimer);
-      closeModal();
-      playCutscene(GODFATHER_ENDING_SCRIPT, () => {
-        showEndlessChoice();
-      });
+  if (state.endlessMode || !state.isMafia || mafiaGame || cutscene) return;
+  startMafiaGame(createNestBattle(), (won,reason) => {
+    if (!won) {
+      failMafiaLine('决战失败。' + reason);
+      return;
     }
-  };
-
-  const startTime = Date.now();
-  const qteTimer = setInterval(() => {
-    if (!isInFinalBattle) { clearInterval(qteTimer); return; }
-    const elapsed = (Date.now() - startTime) / 1000;
-    timeLeft = 5.0 - elapsed;
-    const timerEl = document.getElementById('qte-timer');
-    if (timeLeft <= 0) {
-      isInFinalBattle = false;
-      clearInterval(qteTimer);
-      closeModal();
-      failMafiaLine('决战失败，被安保部队击溃了。');
-    } else if (timerEl) {
-      timerEl.textContent = timeLeft.toFixed(2) + 's';
-    }
-  }, 50);
+    playCutscene(GODFATHER_ENDING_SCRIPT, () => showEndlessChoice('mafia'));
+  });
 }

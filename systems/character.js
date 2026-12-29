@@ -5,7 +5,7 @@ function showCharStatus(charId) {
   const task = TASKS.find(t => t.id === c.current.task);
   let taskName;
   if (c.current.task === 'work') {
-    const shop = SHOPS.find(s => s.id === c.current.workShop);
+    const shop = getWorkShop(c.current.workShop);
     taskName = shop ? '打工（' + shop.name + '）' : '打工';
   } else {
     taskName = task ? task.name : '无';
@@ -73,8 +73,7 @@ function talkToChar(charId) {
   c.current.talkedThisWeek = true;
   c.current.affinity += 5;
 
-  const lines = STORY.talk[c.name] || ['……'];
-  const line = lines[Math.floor(Math.random() * lines.length)];
+  const line = familyChatLine(c);
 
   showModal(`
     <div style="text-align:center;margin-bottom:12px">
@@ -99,7 +98,7 @@ function talkToChar(charId) {
 function openSchedule() {
   const rows = characters.map(c => {
     const isWorking = c.current.task === 'work';
-    const shop = isWorking ? SHOPS.find(s => s.id === c.current.workShop) : null;
+    const shop = isWorking ? getWorkShop(c.current.workShop) : null;
     const energyPct = (c.current.energy / c.traits.energyMax) * 100;
     const exhausted = isExhausted(c);
     const tired = isTired(c);
@@ -181,7 +180,7 @@ function changeTask(charId, taskId) {
   syncMenuWithKitchen();
 
   openSchedule();
-  renderPage('family');
+  renderCurrentPage();
 }
 
 // ============================================================

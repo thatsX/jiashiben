@@ -79,49 +79,18 @@ function checkEnding() {
 
 // ---------- 重置游戏 ----------
 function resetGame() {
-  state.week = 1;
-  state.cash = CONFIG.startCash;
-  state.loan = CONFIG.startLoan;
-  state.totalProfit = 0;
-  state.reputation = 50;
-  state.customers = [];
-  state.seenCustomers = [];
-  state.ledger = [];
-  state.menu = ['rice', 'miso', 'congyou'];
-  state.learnedRecipes = [];
-  state.lastTraffic = 0;
-  state.lastProfit = 0;
-  state.purchaseWeeks = 0;
-  state.lastPurchaseMul = 0;
-  state.currentMusic = 'none';
-  state.tempTrafficBonus = 0;
-  state.tempUnitPriceBonus = 0;
-  state.pendingRecipes = [];
-  state.seasonalEvent = null;
-  state.achievements = [];
-  state.totalRepaid = 0;
-  state.earlyLoanWeek = null;
-  state.stationUpgrades = { kitchen: 0, wash: 0, front: 0 };
-  state.microLoans = [];
-  state.researchProject = { recipeId: null, progress: 0, assignedChar: null };
-  state.unlockedPremium = [];
-  state.banquet = null;
-
-  state.mafiaBribePending = false;
-  state.isMafia = false;
-  state.mafiaRep = 0;
-  state.mafiaQuestIdx = 0;
-  state.mafiaEventDone = false;
-  state.mafiaDeadline = 0;
-  state.mafiaFailMsg = '';
-  state.betting = [];
+  const { tutorialDone, bankruptCount } = state;
+  state = { ...createInitialState(), tutorialDone, bankruptCount };
+  characters = CHARACTERS.map(createCharacterEntity);
+  resetShopAndQuestProgress();
+  nightCallback = null;
   document.getElementById('app').classList.remove('theme-mafia');
-
   stopBGM();
 
-  SHOPS.forEach(s => { s.workCount = 0; s.affinity = 0; });
+  prepareOpeningScene();
+}
 
-  characters = CHARACTERS.map(createCharacterEntity);
+function prepareOpeningScene() {
   initHomePositions();
   updateWorkPositions();
 
@@ -160,26 +129,15 @@ function tickUpdate(dt) {
     updateCustomersDOM();
   } else if (pageId === 'page-family') {
     tickHomeChars(dt);
-    updateHomeCharsDOM();
   }
 }
 
 // ---------- 初始化 ----------
 function init() {
-  state.menu = ['rice', 'miso', 'congyou'];
-  initHomePositions();
-  updateWorkPositions();
-
-  spawnNormalCustomer();
-  spawnNormalCustomer();
-  generateSpecialCustomers();
-
-  renderStatus();
-
   const container = document.getElementById('page-container');
   if (container) container.classList.add('no-padding');
 
-  renderPage('home');
+  prepareOpeningScene();
 
   // 显示主菜单，等待玩家选择
   showTitleScreen();
@@ -229,7 +187,6 @@ function startEndlessMode() {
 
 function restartGame() {
   closeModal();
-  state.gameCleared = false;
   resetGame();
   switchPage('home');
   startTick();
@@ -306,6 +263,7 @@ function doImportAndStart() {
 
   closeModal();
   hideTitleScreen();
+  playMusic(state.currentMusic);
   renderStatus();
   renderPage('home');
   startTick();

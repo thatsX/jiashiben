@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<base href="../">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>家是本 · 剧情试映</title>
+<link rel="stylesheet" href="styles/base.css">
+<link rel="stylesheet" href="styles/components.css">
+<link rel="stylesheet" href="styles/diner.css">
+<link rel="stylesheet" href="styles/renovation.css">
+<link rel="stylesheet" href="styles/decor.css">
+<link rel="stylesheet" href="styles/cutscene.css">
+<link rel="stylesheet" href="styles/vignettes.css">
+<style>
+#app { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); }
+header { padding:8px; background:#fff9e6; border-bottom:3px solid #382937; }
+header div { display:flex; gap:5px; align-items:center; margin:4px 0; min-width:0; }
+header b { font-size:14px; white-space:nowrap; }
+header small { font-size:11px; }
+#mood { max-width:116px; }
+#note { margin-right:auto; }
+header select, header button { border:1.5px solid #382937; padding:5px; font-size:13px; border-radius:4px; }
+header select { min-width:0; width:0; flex:1; text-overflow:ellipsis; }
+header button { white-space:nowrap; }
+main { position:relative; display:grid; place-items:center; }
+#modal { position:absolute; }
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <div><b>剧情试映</b><select id="chapter" aria-label="选择章节"></select></div>
+  <div><button id="previous">上句</button><select id="line" aria-label="选择台词"></select><button id="repeat">重播</button><button id="next">下句</button></div>
+  <div><small id="note"></small><small id="result"></small><select id="mood" aria-label="试演情绪"><option value="">按原剧本</option></select></div>
+</header>
+<main>
+  <button id="start">从头再看</button>
+  <div id="modal"><div id="modal-box"><div id="modal-text"></div><button id="modal-btn">关闭</button></div></div>
+</main>
+</div>
+<script src="data/config.js"></script>
+<script src="data/characters.js"></script>
+<script src="data/scenes.js"></script>
+<script src="data/recipes.js"></script>
+<script src="data/opening.js"></script>
+<script src="data/bankrupt.js"></script>
+<script src="data/loan.js"></script>
+<script src="data/success.js"></script>
+<script src="data/mafia.js"></script>
+<script src="story/story.js"></script>
+<script src="story/affinity.js"></script>
+<script src="story/staging.js"></script>
+<script src="systems/renovation.js"></script>
+<script src="systems/furniture.js"></script>
+<script src="core/state.js"></script>
+<script src="systems/cutscene.js"></script>
+<script src="ui/modal.js"></script>
+<script src="ui/vignettes.js"></script>
+<script src="ui/cutscene.js"></script>
+<script src="ui/equipment.js"></script>
+<script src="ui/home.js"></script>
+<script src="ui/decor.js"></script>
+<script>
+// 不加载 main.js、存档和任何奖励回调。试排只复制原句，不写回剧本。
+const chapter = document.getElementById('chapter');
+const cue = document.getElementById('line');
+const mood = document.getElementById('mood');
+for (const value of [...Object.keys(CUTSCENE_MARKS),'心虚','黑脸']) mood.add(new Option(value,value));
+function moodResult() {
+  const active = document.querySelector('.cs-actor:not([hidden]):not([data-role="listening"])');
+  mood.disabled = !active;
+  document.getElementById('result').textContent = !active ? (cutscene.script.lines[cutscene.index].vignette || '布景') :
+    active.dataset.emotion ? '特效 · ' + active.dataset.emotion :
+    active.dataset.actor.endsWith('_mafia') ? '黑道立绘' :
+    active.querySelector('img').src.endsWith('/kokono.png') ? '原图 · 无语' :
+    active.querySelector('img').src.endsWith('/kokono_2.png') ? '原图 · 比耶' : '原图';
+}
+const chapters = [];
+function addGroup(name, scripts) {
+  const group = document.createElement('optgroup');
+  group.label = name;
+  for (const script of scripts) {
+    const option = new Option(chapterInfo(script).title, chapters.length);
+    chapters.push(script);
+    group.appendChild(option);
+  }
+  chapter.appendChild(group);
+}
+
+addGroup('正式过场', [OPENING_LIVING_SCRIPT, OPENING_BEDROOM_SCRIPT, ZAOJIE_SCRIPT,
+  LOAN_CLEAR_SCRIPT, BANKRUPT_SCRIPT, SUCCESS_SCRIPT]);
+addGroup('极道', [...MAFIA_QUESTS.map(q => ({lines: MAFIA_QUESTS_SCRIPTS[q.id]})), GODFATHER_ENDING_SCRIPT]);
+
+addGroup('好感', characters.flatMap(c => AFFINITY_STORIES[c.id].map(s => affinityScene(c.id,s))));
+addGroup('周结算', Object.keys(STORY.settlement).map(settlementScene));
+for (const [type,label] of [['tired','劳累'],['exhausted','累趴']]) {
+  addGroup(label, characters.filter(c => STORY[type][c.id]).map(c => fatigueScene(c.id,type)));
+}
+
+function selectLine(index) {
+  if (!cutscene) start();
+  previewCutsceneLine(index);
+}
+function start() {
+  const script = chapters[Number(chapter.value)];
+  document.getElementById('note').textContent = '不计已读 · 不改存档';
+  cue.replaceChildren(...script.lines.map((line,i) => new Option((i+1) + '　' + (line.say ?? line.text),i)));
+  playCutscene(script, null, {preview:true, mood:mood.value, onLine(i) {
+    moodResult();
+    cue.value = String(i);
+    document.getElementById('previous').disabled = i === 0;
+    document.getElementById('next').disabled = i === script.lines.length - 1;
+  }});
+}
+chapter.onchange = () => { mood.value = ''; start(); };
+mood.onchange = () => {
+  if (!cutscene) start();
+  cutscene.options.mood = mood.value;
+  drawCutscene(cutscene, cutscene.script.lines[cutscene.index]);
+  moodResult();
+};
+cue.onchange = () => selectLine(Number(cue.value));
+document.getElementById('start').onclick = start;
+document.getElementById('repeat').onclick = () => selectLine(Number(cue.value));
+document.getElementById('previous').onclick = () => selectLine(Number(cue.value)-1);
+document.getElementById('next').onclick = () => selectLine(Number(cue.value)+1);
+start();
+</script>
+</body>
+</html>

@@ -6,30 +6,30 @@
 const __preloadedImages = [];
 
 function buildPreloadList() {
-  const list = [];
+  const list = ['assets/chars_full/kokono_2.png','assets/sprites/kokono_sleep.png','assets/sprites/housaki_sleep.png'];
 
   if (typeof CHARACTERS !== 'undefined') {
     CHARACTERS.forEach(c => {
       list.push('assets/chars/' + c.id + '.png');
       list.push('assets/chars_full/' + c.id + '.png');
       list.push('assets/sprites/' + c.id + '.png');
-      list.push('assets/sprites/' + c.id + '_tired.png');
+      if (c.id !== 'leye' && c.id !== 'kokono') list.push('assets/sprites/' + c.id + '_tired.png');
       list.push('assets/sprites/' + c.id + '_exhausted.png');
       list.push('assets/sprites/' + c.id + '_mafia.png');
     });
   }
 
   if (typeof CUSTOMERS !== 'undefined') {
-    CUSTOMERS.forEach(c => {
+    CUSTOMERS.filter(c => !GUEST_ART[c.id]).forEach(c => {
       list.push('assets/customers/' + c.id + '.png');
     });
   }
 
-  ['home', 'restaurant', 'bedroom', 'bridge', 'nest', 'shop', 'livehouse'].forEach(name => {
+  ['home', 'bedroom', 'bridge', 'nest'].forEach(name => {
     list.push('assets/bg/' + name + '.png');
   });
 
-  ['speaker', 'stove', 'sink', 'counter'].forEach(name => {
+  ['stove', 'sink', 'counter', 'red-stool'].forEach(name => {
     list.push('assets/ui/' + name + '.png');
   });
 

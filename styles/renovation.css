@@ -1,0 +1,238 @@
+/* 作者提供的方凳原图不改动，用 evenodd 留出凳脚内侧的四处空隙。 */
+.diner-stool[data-chair="plastic"] {
+  width: min(10.2cqw, 9.6cqh); height: auto; aspect-ratio: 293 / 392;
+  border: none; background: none; box-shadow: none;
+  filter: drop-shadow(1px 2px 0 #44202870);
+  transform: translate(-50%,-32%) rotate(-4deg);
+}
+.diner-stool[data-chair="plastic"]:nth-child(even) {
+  transform: translate(-50%,-32%) scaleX(-1) rotate(-5deg);
+}
+.diner-stool[data-chair="plastic"]::after {
+  border: 0; inset: -14% auto auto -29%; width: 162%; height: auto; aspect-ratio: 1;
+  background: url('../assets/ui/red-stool.png') center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 474 474%22%3E%3Cpath fill-rule%3D%22evenodd%22 d%3D%22M88 332 L95 318 102 206 Q105 150 120 112 Q117 93 127 90 Q224 56 252 57 Q267 57 307 80 Q344 102 343 118 L344 136 Q362 179 364 255 L370 355 Q383 374 372 380 L353 389 Q352 342 332 351 L253 379 Q233 387 233 410 L232 435 Q182 459 160 423 L158 381 Q157 367 150 361 L107 317 Q98 309 94 348 Q87 343 88 332 Z%0AM132 171 Q159 185 169 227 L129 238 Z%0AM136 265 L169 253 167 334 119 288 Q120 271 136 265 Z%0AM282 195 Q325 175 334 205 L336 252 282 214 Z%0AM236 276 Q256 266 278 280 L291 283 292 253 339 286 339 306 234 343 Z%22%2F%3E%3C%2Fsvg%3E") center / 100% 100% no-repeat;
+}
+.fit-room .diner-stool[data-chair="plastic"] { width: 9cqw; height: auto; }
+.fit-room .diner-stool[data-chair="plastic"]::after { height: auto; }
+.diner-table[data-table="folding"] {
+  width: 18%; height: 8%; border-radius: 3px; border: 1.5px solid #574131;
+  background: repeating-linear-gradient(4deg,#9c643627 0 1px,transparent 1px 4px),
+              linear-gradient(116deg,#cfaa78,#f2d4a3 42%,#c9955e);
+  box-shadow: inset 0 0 0 2px #f3e1b3,0 2px #6e675e,0 3px #403334;
+}
+.diner-table[data-table="folding"]:nth-child(odd) { transform: translate(-50%,-50%) rotate(-2deg); }
+.diner-table[data-table="folding"]::before {
+  content: ''; position: absolute; left: -5%; top: 7%; width: 34%; height: 17%;
+  border-block: 1px solid #9b76504a;
+  background: #ab823dcc; transform: rotate(-38deg);
+  box-shadow: inset 0 2px #e1c486a8;
+}
+.diner-table[data-table="folding"]::after {
+  inset: calc(100% + 3px) 6% auto; height: 4.4cqh; border: 0;
+  background:
+    radial-gradient(circle at center,#3d3938 0 5%,transparent 6%),
+    linear-gradient(to top right,transparent 45%,#403937 46%,#b5b2a7 50%,#443c3a 53%,transparent 54%),
+    linear-gradient(to top left,transparent 45%,#4c433c 46%,#b5b2a7 50%,#413c34 53%,transparent 54%);
+  filter: drop-shadow(2px 2px 0 #42252036);
+}
+.diner-table[data-table="folding"]:nth-child(2) .sauce::after {
+  content: '别晃'; position: absolute; left: -7cqw; top: 5cqh;
+  letter-spacing: .1em; padding: .15em .45em; background: #fff5ca; color: #aa2726;
+  font: 900 min(2.5cqw,2.1cqh)/1.2 KaiTi,cursive; transform: rotate(6deg); white-space: nowrap;
+  box-shadow: 1px 1px #633e2b7a;
+}
+.fit-room .diner-table[data-table="folding"] { height: 23%; }
+.fit-room .diner-table[data-table="folding"]::after { height: 9cqh; }
+.fit-room .diner-table[data-table="folding"] .sauce::after { top: 9cqh; font-size: 2.5cqw; }
+/* 店面只控制墙、地面和招牌。桌椅独立选款，不依赖店面。 */
+.diner-floor { position: absolute; inset: 0; pointer-events: none; }
+.diner-floor[data-room="wood"] {
+  background:
+    repeating-linear-gradient(0deg,#58362888 0 2px,transparent 2px 7cqh),
+    repeating-linear-gradient(0deg,transparent 0 6px,#582f2411 6px 7px),
+    repeating-conic-gradient(#da955d 0 25%,#e3a770 0 50%) 0 0 / 55% 14cqh;
+}
+.diner-wall[data-room="wood"] {
+  border-color: #4e2926;
+  background: linear-gradient(#0000 58%,#653526 58% 63%,#0000 63%),
+    repeating-linear-gradient(90deg,#673f2e66 0 2px,transparent 2px 6.25%),
+    linear-gradient(#ffdb9d 60%,#ad6b44 61%);
+  box-shadow: inset 0 2cqh #754634, inset 0 2.6cqh #482929, inset 0 4cqh 2cqh #66331644;
+}
+.diner-wall[data-room="wood"] .opening-banner {
+  background: repeating-linear-gradient(#6a3829 0 5px,#603628 5px 7px);
+  color: #fff1b5; border-color: #412723; box-shadow: inset 0 0 0 1px #e2b474, 2px 3px #3a1f1c66;
+  border-radius: 6px; transform: rotate(1deg);
+}
+.diner-floor[data-room="soda"] {
+  background: repeating-conic-gradient(#b7e3dc 0 25%,#fcf6de 0 50%) 0 0 / 14% 10cqh;
+}
+.diner-wall[data-room="soda"] {
+  background: linear-gradient(#0000 63%,#fff7ce 63% 66%,#cc5e59 66% 69%,#3d999f 69%),
+    repeating-linear-gradient(90deg,#a2ddd9 0 6.25%,#d4f1e0 6.25% 12.5%);
+  border-color: #2c5656;
+}
+.diner-wall[data-room="soda"]::before {
+  content: ''; position: absolute; inset: 0 0 auto; height: 19%;
+  background: repeating-linear-gradient(90deg,#f26462 0 6.25%,#fff2cb 6.25% 12.5%);
+  mask: radial-gradient(ellipse 52% 100% at 50% 0%,#000 99%,transparent 100%) 0 0 / 6.25% 100%;
+}
+.diner-wall[data-room="soda"] .opening-banner {
+  border-radius: 50px; background: #287b85; color: #fff7dc;
+  border: 2px solid #fff8dd; box-shadow: 2px 3px #da524e;
+  transform: rotate(-2deg); text-shadow: 1px 1px #1d505b;
+}
+.diner-floor[data-room="palace"] {
+  background:
+    linear-gradient(120deg,#fff0 30%,#fff4 42%,#fff0 55%),
+    repeating-linear-gradient(45deg,#aa713e77 0 1px,transparent 1px 12cqw),
+    repeating-linear-gradient(-45deg,#aa713e77 0 1px,transparent 1px 12cqw),
+    repeating-linear-gradient(151deg,#fbefd9 0 4cqw,#e7c7a1 4.5cqw,#fff4dd 5.5cqw 12cqw);
+}
+.diner-wall[data-room="palace"] {
+  border-color: #bb8a42;
+  background:
+    linear-gradient(#0000 58%,#ffc863 58% 60%,#744027 60% 63%,#48242b 63%),
+    radial-gradient(ellipse at 50% 0%,#ffda63 0 6%,transparent 7%) 0 0 / 6.25% 12% repeat-x,
+    repeating-linear-gradient(90deg,#3b1328 0 1%,#db944a 1% 1.6%,#8a2332 1.6% 8%,#a72d39 9% 14%,#692032 16.66%);
+  box-shadow: inset 0 1.2cqh #441727, inset 0 1.6cqh #f7c461, inset 0 4cqh 4cqh #21071e99;
+}
+.diner-wall[data-room="palace"] .opening-banner {
+  background: linear-gradient(#423235,#221e27);
+  color: #ffdf84; border: 3px double #ffcf66; border-radius: 5px;
+  text-shadow: 1px 1px #9f5a27; box-shadow: 0 3px #300f1e, 0 0 1.4cqw #ffbc5388;
+  transform: none;
+}
+.diner-wall[data-room="palace"] .wall-clock { border-color: #d99c41; }
+.night-shift .diner-floor { filter: brightness(.56) saturate(.7); }
+.night-shift .diner-wall[data-room]:not([data-room="original"]) .opening-banner { color: #ffef98; }
+.night-shift .layer-tables { filter: brightness(.88); }
+
+.diner-table[data-table="pine"] {
+  border-radius: 50%; background: repeating-linear-gradient(10deg,#d58e4c 0 4px,#cc8045 4px 5px);
+  box-shadow: inset 0 0 0 2px #ffcf87, 0 4px #945130, 0 6px #4a3540, 0 3cqh #47261d33;
+}
+.diner-table[data-table="pine"]::after { left: 24%; right: 24%; border-color: #794329; }
+.diner-table[data-table="gingham"] {
+  background: repeating-linear-gradient(90deg,#de34376b 0 2cqw,transparent 2cqw 4cqw),
+              repeating-linear-gradient(#dc37365e 0 2cqw,#fff6df 2cqw 4cqw);
+  box-shadow: 0 1.3cqh #b94747, 0 calc(1.3cqh + 2px) #573439, 0 3.8cqh #42202933;
+}
+.diner-table[data-table="gingham"]::after { top: 124%; height: 1.9cqh; border-color: #74a4a7; }
+.diner-table[data-table="jade"] {
+  border-radius: 48%; background: linear-gradient(115deg,#fffdf2 22%,#c4dfd6 25%,#fff 30% 70%,#b9d8cf 72%,#fff 84%);
+  box-shadow: inset 0 0 0 2px #f7c75a, 0 4px #ae7231, 0 6px #4f2832, 0 3.8cqh #43262f33;
+}
+.diner-table[data-table="jade"]::before {
+  content: ''; position: absolute; inset: 5% 12% 19%; border: 1.5px solid #659087;
+  background: #acdccc8c; border-radius: 50%; box-shadow: inset 1px 2px #fff, 0 2px #709590;
+}
+.diner-table[data-table="jade"]::after {
+  left: 37%; right: 37%; border: none; background: #604238; box-shadow: 0 3px #d99537;
+}
+.diner-stool[data-chair]:not([data-chair="plastic"]) {
+  background: var(--seat); border-radius: 25%;
+  box-shadow: inset 0 2px #ffffff70, 0 3px var(--leg), 0 5px #36253a, 1px 3cqh #42273844;
+}
+.diner-stool[data-chair]:not([data-chair="plastic"])::before {
+  content: ''; position: absolute; bottom: 76%; left: -9%; width: 108%; height: 131%;
+  border: 1.7px solid #402735; border-radius: 45% 45% 18% 18%; background: var(--back);
+  box-shadow: inset 0 2px #ffffff47; transform: rotate(-4deg); transform-origin: bottom;
+}
+.diner-stool[data-chair]:not([data-chair="plastic"])::after { border-color: var(--leg); }
+.diner-stool[data-chair="spindle"] {
+  --seat: #e0a45b; --leg: #683d30;
+  --back: linear-gradient(#b47245 35%, transparent 36%), repeating-linear-gradient(90deg,#7f482c 0 13%,transparent 13% 29%);
+}
+.diner-stool[data-chair="mint"] {
+  --seat: #7dd1be; --leg: #465052; --back: repeating-linear-gradient(90deg,#479793 0 1px,#80d4bf 1px 25%);
+}
+.diner-stool[data-chair="velvet"] {
+  --seat: #b1254b; --leg: #965b2b;
+  --back: radial-gradient(circle,#ffcf61 0 9%,transparent 10%) 0 0 / 50% 50%,#9e2541;
+}
+.diner-stool[data-chair="velvet"]::before { outline: .55cqw solid #e9af52; }
+.new-machine { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(2px 3px #4826334a); }
+.range-hood {
+  position: absolute; width: 62%; left: 6%; height: 42%; top: -157%; overflow: visible;
+  pointer-events: none; filter: drop-shadow(1px 2px #48263340);
+}
+:is(#scene-restaurant,.fit-room):has(.range-hood) .opening-banner {
+  left: 15%; width: 53%; font-size: min(3.85cqw,4cqh);
+}
+:is(#scene-restaurant,.fit-room):has(.range-hood) .wall-poster { width: min(9cqw,9cqh); right: 1%; }
+.fit-room .range-hood { top: -88%; left: 0; width: 69%; }
+.machine-icon .range-hood { display: none; }
+
+/* 设备交易所内只留一排桌子，复用真实餐厅的台面、墙纸和座椅。 */
+#modal:has(.exchange) { padding: 9px; }
+#modal-box:has(.exchange) {
+  padding: 12px; max-height: 95dvh; background: #fff8df; border-color: #332734;
+}
+.exchange { container-type: inline-size; line-height: 1.4; }
+.exchange-title, .exchange-tabs, .fit-actions {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+}
+.exchange-title h3 { margin: 0; font-size: 19px; }
+.exchange-title b { font-size: 13px; color: #813c29; }
+.exchange button { border: 1.8px solid #432f33; border-radius: 5px; padding: 7px; color: #35242e; background: #fffdf2; }
+.exchange button:hover { filter: brightness(.96); }
+.exchange button[aria-pressed=true] { background: #ffdf6c; box-shadow: 1px 2px #422735; }
+.exchange-tabs { margin: 10px 0; }
+.exchange-tabs button { flex: 1; font-size: 14px; padding: 6px 1px; white-space: nowrap; }
+.fit-room {
+  container-type: size; position: relative; isolation: isolate; overflow: hidden; pointer-events: none;
+  background: conic-gradient(#f8ebcf 25%, #eedbbc 0 50%, #f8ebcf 0 75%, #eedbbc 0) 0 0 / 20% 22%;
+  height: clamp(152px,min(61cqw,30dvh),270px); border: 2px solid #382838; border-radius: 5px 5px 0 0;
+}
+.fit-room .station { top: 29%; height: 24%; width: 25%; pointer-events: none; }
+.fit-room .diner-wall { bottom: 55%; }
+.fit-room .opening-banner { font-size: min(4cqw,5.55cqh); }
+.fit-room .layer-tables { top: 34%; }
+.fit-room .diner-table { height: 28%; }
+.fit-room .diner-stool { height: 10%; }
+.fit-room .diner-table:nth-child(n+3), .fit-room .diner-stool:nth-child(n+9),
+.fit-room .welcome-mat, .fit-room .dish-slats, .fit-room .lantern { display: none; }
+.fit-room .diner-table::after { height: 5cqh; }
+.fit-room .diner-stool::after { height: 4cqh; }
+.fit-room .wall-clock { width: 12cqh; }
+.fit-room .wall-poster { width: 20cqh; }
+.exchange .fit-caption {
+  padding: 5px 3px; font-size: 12px; background: #3c3141; color: #fff2ce; text-align: center; border-radius: 0 0 5px 5px;
+}
+.fit-options { display: grid; gap: 7px; margin-top: 10px; }
+.fit-options.styles { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.exchange .style-choice { position: relative; display: grid; text-align: left; gap: 2px; padding: 8px; }
+.style-choice::before {
+  content: ''; position: absolute; top: 9px; right: 8px; width: 18px; height: 13px;
+  border: 1.5px solid #342532; background: var(--sample,#aadbd4); transform: rotate(6deg);
+}
+[data-style="wood"],[data-style="pine"],[data-style="spindle"] { --sample: repeating-linear-gradient(#83452c 0 1px,#db9256 1px 5px); }
+[data-style="palace"],[data-style="velvet"] { --sample: linear-gradient(115deg,#881531 40%,#ffdd76 40% 60%,#64112c 60%); }
+[data-style="mint"],[data-style="soda"] { --sample: repeating-linear-gradient(90deg,#5ac9b2 0 6px,#fff0cb 6px 9px); }
+[data-style="gingham"] { --sample: conic-gradient(#d85555 25%,#fff0dc 0 50%,#d85555 0 75%,#fff0dc 0) 0 0 / 8px 8px; }
+[data-style="jade"] { --sample: linear-gradient(120deg,#8ac6b7,#fffef1,#deb567); }
+[data-style="plastic"] { --sample: #ff5048; }
+[data-style="folding"] { --sample: #f4bf76; }
+.exchange .machine-choice {
+  display: grid; grid-template-columns: 14% 1fr auto; align-items: center; gap: 7px; text-align: left;
+}
+.machine-icon { display: block; height: clamp(31px,9cqw,44px); }
+.machine-icon img { width: 100%; height: 100%; object-fit: contain; }
+.fit-options b { font-size: clamp(12px,3.8cqw,16px); color: #372732; }
+.fit-options small { display: block; color: #604957; font-size: clamp(10px,3cqw,13px); font-weight: normal; }
+.fit-options strong { font-size: clamp(11px,3.35cqw,15px); color: #972c31; white-space: nowrap; }
+.exchange .fit-note { margin: 9px 0; color: #61433c; font-size: 12px; }
+.fit-actions button { font-size: 14px; padding: 9px; }
+.exchange .fit-pay { flex: 1; background: #d83932; color: white; }
+.exchange button:disabled { background: #efe7d4; color: #73635b; box-shadow: none; }
+#modal-box:has(.exchange) #modal-btn { margin-top: 8px; padding: 6px; font-size: 13px; background: transparent; color: inherit; }
+.theme-mafia .exchange-title b, .theme-mafia .exchange .fit-note { color: #ffe8be; }
+.theme-mafia .exchange .opening-banner { color: #ffef87; }
+@media (max-height: 690px) {
+  .fit-room { height: 145px; }
+  .exchange-tabs { margin: 6px 0; }
+  .fit-options { gap: 5px; margin-top: 7px; }
+  .exchange .style-choice, .exchange .machine-choice { padding: 5px 7px; }
+}

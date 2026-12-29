@@ -10,6 +10,7 @@ const OPENING_LIVING_SCRIPT = {
   lines: [
     {
       bg: 'assets/bg/home.png',
+      cast: { left: 'leye', right: 'chisato' },
       sprites: [],
       portrait: null,
       text: '千樱梨和蕾叶在家里一如既往地……反正不安生。',
@@ -18,9 +19,11 @@ const OPENING_LIVING_SCRIPT = {
       portrait: 'chisato',
       portraitSide: 'right',
       who: '千樱梨',
+      emotion: '得意',
       say: '是千樱梨联盟啦！本大人的鼓声肯定会狠狠盖过你的，就像上次…',
     },
     {
+      emotion: '沮丧', effect: '压暗',
       text: '两人好像突然想到什么一样的，突然沮丧了起来。',
     },
     {
@@ -51,12 +54,14 @@ const OPENING_LIVING_SCRIPT = {
       portrait: 'leye',
       portraitSide: 'left',
       who: '蕾叶',
+      emotion: '兴奋', reaction: '震惊',
       say: '我们就开一家"家是本"文化餐厅！',
     },
     {
       portrait: 'chisato',
       portraitSide: 'right',
       who: '千樱梨',
+      emotion: '无语',
       say: '……',
     },
     {
@@ -75,22 +80,25 @@ const OPENING_LIVING_SCRIPT = {
       portrait: 'chisato',
       portraitSide: 'right',
       who: '千樱梨',
+      mode: '喊话', action: '前倾',
       say: '千樱梨联盟！',
     },
     {
       portrait: 'leye',
       portraitSide: 'left',
       who: '蕾叶',
+      mode: '喊话', action: '前倾',
       say: 'family！',
     },
     {
+      emotion: '尴尬',
       text: '千樱梨，蕾叶：……',
     },
     {
       portrait: 'chisato',
       portraitSide: 'right',
       who: '千樱梨',
-      say: '开会！开会讨论一下这件事！我去把蓬咲和宁月叫起来！你去把心玖拉过来！',
+      action: '点头', say: '开会！开会讨论一下这件事！我去把蓬咲和宁月叫起来！你去把心玖拉过来！',
     },
     {
       portrait: 'leye',
@@ -120,22 +128,13 @@ const OPENING_BEDROOM_SCRIPT = {
       text: '心玖的卧室。',
     },
     {
-      sprites: [
-        { id: 'kokono', x: 75, y: 60, anim: 'sleep' },
-      ],
-      decos: [
-        { x: 75, y: 60, w: 105, h: 90, text: '盖小被', color: '#fff' },
-      ],
-      portrait: null,
+      vignette: '睡觉',
       text: '某人还躺在床上没起来。',
     },
     {
-      sprites: [
-        { id: 'leye',   x: 75, y: 60, anim: 'dash-in' },
-        { id: 'kokono', x: 75, y: 60, anim: 'knock-out' },
-      ],
-      text: '心玖——来开会！',
-      auto: 900,
+      vignette: '撞飞',
+      who: '蕾叶', say: '心玖——来开会！',
+      mode: '喊话', auto: 2100,
     },
     {
       sprites: [],
@@ -143,7 +142,7 @@ const OPENING_BEDROOM_SCRIPT = {
       portrait: 'kokono',
       portraitSide: 'center',
       who: '心玖',
-      say: '哈？',
+      emotion: '震惊', say: '哈？',
     },
     {
       portrait: 'leye',
@@ -155,30 +154,34 @@ const OPENING_BEDROOM_SCRIPT = {
       portrait: 'kokono',
       portraitSide: 'center',
       who: '心玖',
+      emotion: '黑脸',
       say: '………（黑脸）',
     },
     {
       portrait: 'kokono',
       portraitSide: 'center',
       who: '心玖',
+      camera: '特写', effect: '震动', emotion: '黑脸', instant: true,
       say: '出去。',
     },
     {
       portrait: 'leye',
       portraitSide: 'center',
       who: '蕾叶',
-      say: '不要嘛！心玖出来开会！',
+      action: '前倾', say: '不要嘛！心玖出来开会！',
     },
     {
       portrait: 'kokono',
       portraitSide: 'center',
       who: '心玖',
+      emotion: '无语',
       say: '那你倒是先出去让我换衣服啊。',
     },
     {
       portrait: 'leye',
       portraitSide: 'center',
       who: '蕾叶',
+      emotion: '心虚',
       say: '唔…（心虚地想退出去）',
     },
     {
@@ -194,7 +197,7 @@ const OPENING_BEDROOM_SCRIPT = {
       say: '（小声）不是有什么创业扶持政策嘛，我们去申请一笔援助资金就好了…',
     },
     {
-      portrait: 'kokono',
+      portrait: 'kokono_2',
       portraitSide: 'center',
       who: '心玖',
       say: '那个要满 18 才能申请吧…',
@@ -203,12 +206,13 @@ const OPENING_BEDROOM_SCRIPT = {
       portrait: 'leye',
       portraitSide: 'center',
       who: '蕾叶',
-      say: '…哦对了！蓬咲不是可以帮忙吗！这样，开会的时候我们也问问她的意见吧！谢谢你心玖！我刚刚还没想到这个问题呢！',
+      emotion: '兴奋', say: '…哦对了！蓬咲不是可以帮忙吗！这样，开会的时候我们也问问她的意见吧！谢谢你心玖！我刚刚还没想到这个问题呢！',
     },
     {
-      portrait: 'kokono',
+      portrait: 'kokono_2',
       portraitSide: 'center',
       who: '心玖',
+      emotion: '无语',
       say: '（捧读）……哇。',
     },
 

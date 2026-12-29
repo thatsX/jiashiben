@@ -88,6 +88,10 @@ function updateCustomersDOM() {
     return;
   }
   el.style.display = '';
+  const diningRoom = el.parentElement;
+  if (diningRoom?.classList.contains('serving-food')) {
+    updateServings(diningRoom);
+  }
 
   Array.from(el.children).forEach(child => {
     if (!state.customers.find(c => c.uid === child.dataset.custId)) {
@@ -98,7 +102,7 @@ function updateCustomersDOM() {
   state.customers.forEach(c => {
     let node = el.querySelector('[data-cust-id="' + c.uid + '"]');
 
-        const imgName = c.visual ? `${c.id}_${c.visual}` : c.id;
+    const imgName = c.visual ? `${c.id}_${c.visual}` : c.id;
     const imgSrc = `assets/customers/${imgName}.png`;
 
     if (!node) {
@@ -108,15 +112,14 @@ function updateCustomersDOM() {
       node.style.transition = 'none';
       node.style.left = c.position.x + '%';
       node.style.top = c.position.y + '%';
-      node.innerHTML = `
-        <img src="${imgSrc}"
+      const portrait = GUEST_ART[c.id] ? guestArtHTML(c.id) : `
+        <img src="${imgSrc}" alt=""
              onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
         <div class="sprite-fallback">
           <div class="fb-head"></div>
           <div class="fb-body"></div>
-        </div>
-        <div class="sprite-label">${c.name}</div>
-      `;
+        </div>`;
+      node.innerHTML = portrait + `<div class="sprite-label">${c.name}</div>`;
       node.onclick = () => talkToCustomerByUid(c.uid);
       el.appendChild(node);
       void node.offsetWidth;
@@ -132,6 +135,19 @@ function updateCustomersDOM() {
         img.style.display = 'block';
       }
     }
+    node.classList.toggle('has-story', c.isSpecial && !c.talked);
+  });
+}
+
+// 桌上的碗跟座位走。仅在入座、离席或切换菜单时更新。
+function updateServings(diningRoom) {
+  const seated = new Set(state.customers.filter(c => c.phase === 'seated').map(c => c.chairId));
+  diningRoom.querySelectorAll('.serving').forEach((bowl, i) => {
+    const id = seated.has(bowl.dataset.seat) ? state.menu[i % state.menu.length] : '';
+    if (bowl.dataset.dish === id) return;
+    const dish = RECIPES.find(r => r.id === id);
+    bowl.dataset.dish = id || '';
+    bowl.dataset.kind = dish?.category || '';
   });
 }
 

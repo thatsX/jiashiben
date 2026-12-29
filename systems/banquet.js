@@ -101,14 +101,19 @@ function trySpawnBanquetCustomer() {
   if (state.unlockedPremium.indexOf('buddha') >= 0) maxLv = 3;
   
   const lv = Math.floor(Math.random() * maxLv) + 1;
-  const config = BANQUET_LEVELS[lv - 1];
+  return getBanquetCustomerTemplate(lv);
+}
+
+function getBanquetCustomerTemplate(level) {
+  const config = BANQUET_LEVELS.find(banquet => banquet.level === level);
+  if (!config) return null;
 
   return {
     id: 'banquet_client',
     name: '宴席委托人',
     type: 'special',
     isBanquet: true,
-    banquetLevel: lv,
+    banquetLevel: level,
     banquetData: config,
   };
 }

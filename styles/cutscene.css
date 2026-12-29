@@ -1,0 +1,153 @@
+/* 剧情舞台。布景、角色和对白各自占一层，镜头不带动界面。 */
+.cs-root {
+  --paper: #fff9e6; --ink: #332937; --accent: #ffdb61; --muted: #745d51;
+  position: absolute; inset: 0; overflow: hidden; isolation: isolate;
+  background: #1c1621; container-type: size; color: var(--ink);
+}
+.cs-root[data-speaker="leye"] { --accent: #ffa453; }
+.cs-root[data-speaker="chisato"] { --accent: #ff9fb1; }
+.cs-root[data-speaker="housaki"] { --accent: #bcb6f7; }
+.cs-root[data-speaker="ningetsu"] { --accent: #ffdf72; }
+.cs-root[data-speaker="kokono"] { --accent: #a4dfd4; }
+.cs-root [hidden] { display: none !important; }
+.cs-screen {
+  position: absolute; inset: 0; display: grid; grid-template-rows: minmax(0,1fr) auto;
+  cursor: pointer; touch-action: manipulation; user-select: none;
+}
+#cs-bg, .cutscene-stage { position: absolute; inset: 0; pointer-events: none; }
+#cs-bg {
+  background: #1c1621 center / cover no-repeat;
+  transition: filter .35s;
+}
+#cs-bg::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(#22132966, transparent 22%, transparent 55%, #1c122868);
+}
+#cs-sprites .sprite {
+  width: min(25cqw, 18cqh); height: min(30cqw, 21cqh); transition: none;
+}
+#cs-sprites img { object-position: center bottom; }
+#cs-props .cutscene-deco { z-index: 1; }
+
+/* 对话框底边跟随字数。舞台和立绘的落点只取决于对话框顶边。 */
+.cs-screen { grid-template-columns: minmax(0,1fr); }
+#cs-camera { display: contents; }
+#cs-cast {
+  position: relative; grid-area: 1 / 1; margin-top: min(14cqw, 9cqh); clip-path: inset(-50% 0 -3px);
+  transform-origin: center bottom; pointer-events: none;
+}
+.cs-actor {
+  position: absolute; width: 100%; height: min(94%,62cqh,73cqw); bottom: 0; container-type: size;
+  transition: transform .25s, filter .23s; transform-origin: center bottom;
+}
+.cs-actor.left { left: -10%; --out: -1; }
+.cs-actor.right { right: -10%; --out: 1; }
+.cs-actor.center { left: 0; --out: -1; }
+#cs-cast[data-duo=true] .cs-actor { width: 53%; height: min(93%,53cqh,49cqw); }
+#cs-cast[data-duo=true] .left { left: 0; }
+#cs-cast[data-duo=true] .right { right: 0; }
+.cs-actor[data-role="speaking"] { z-index: 2; }
+.cs-actor[data-role="listening"] { filter: brightness(.73) saturate(.74); transform: scale(.95); }
+.cs-pose {
+  position:absolute; left:50%; top:0; width:var(--art-width); height:var(--art-height);
+  translate:var(--center) var(--top); transform-origin:var(--pivot);
+}
+.cs-pose img { width:100%; height:100%; display:block; transform-origin:var(--pivot); }
+.cs-pose img {
+  object-fit: contain; object-position: center bottom;
+  filter: drop-shadow(2px 0 #fff4d8) drop-shadow(-2px -1px #fff4d8) drop-shadow(3px 4px #3427358f);
+  animation: cs-enter .25s ease-out;
+}
+@keyframes cs-enter { from { opacity: 0; transform: translateY(4%); } }
+#cs-camera[data-effect="压暗"] #cs-bg, #cs-camera:is([data-camera="特写"],[data-camera="推近"]) #cs-bg {
+  filter: brightness(.6) saturate(.74);
+}
+#cs-camera[data-camera="特写"] .cs-actor:not([data-role="listening"]) { transform: scale(1.13); }
+#cs-camera[data-camera="推近"] .cs-actor:not([data-role="listening"]) { transform: scale(1.12); transition-duration: 1.5s; }
+#cs-camera[data-effect="震动"] #cs-cast { animation: cs-impact .29s both; }
+@keyframes cs-impact { 20%,60% { transform: translate(-1.6%,1%); } 40%,80% { transform: translate(1.5%,-.8%); } }
+.cs-actor[data-emotion="得意"] .cs-pose { transform: rotate(-3deg) translateY(-2%); }
+.cs-actor[data-emotion="兴奋"] .cs-pose { animation: cs-hop .65s; }
+@keyframes cs-hop { 24%,72% { transform: translateY(-6%) rotate(2deg); } 48% { transform: none; } }
+.cs-actor[data-emotion="震惊"] .cs-pose { animation: cs-recoil .38s both; }
+@keyframes cs-recoil { 35% { transform: translateX(calc(var(--out)*7%)) rotate(5deg); } to { transform: scale(.97); } }
+.cs-actor[data-emotion="生气"] .cs-pose { animation: cs-angry .85s both; }
+@keyframes cs-angry { 40%,65% { transform: rotate(1deg); } 55%,78% { transform: rotate(-1deg); } to { filter: sepia(.55) hue-rotate(-43deg) saturate(2); } }
+.cs-actor[data-emotion="沮丧"] .cs-pose { animation: cs-sink .6s both; }
+@keyframes cs-sink { to { transform: translateY(9%); filter: grayscale(.8); } }
+.cs-pose img.cs-shadow {
+  display: none; position: absolute; inset: 0; pointer-events: none;
+  filter: grayscale(.8) brightness(.32) sepia(.4) hue-rotate(205deg);
+  mask-image: linear-gradient(black 27%, #000b 43%, transparent 65%);
+}
+.cs-actor[data-emotion="黑脸"] img.cs-shadow { display: block; }
+.cs-actor[data-emotion="心虚"] .cs-pose { animation: cs-sneak 1.3s both; }
+@keyframes cs-sneak { to { transform: translateX(calc(var(--out)*5%)) rotate(-4deg); } }
+.cs-mark {
+  position: absolute; top: var(--mark-y); left: var(--mark-x); translate: -50% -50%; width: min(22cqh,63px);
+  filter: drop-shadow(1px 2px #fff4dc) drop-shadow(-1px -1px #fff4dc);
+}
+.cs-actor[data-emotion="生气"] .cs-mark {
+  top:var(--anger-y); left:var(--anger-x); width:min(16cqh,50px);
+}
+.cs-mark svg { display: block; width: 100%; animation: cs-pop .3s both; }
+@keyframes cs-pop { from { transform: scale(.3) rotate(-20deg); } 70% { transform: scale(1.2) rotate(7deg); } }
+.cs-actor:is([data-emotion="冷汗"],[data-emotion="心虚"]) .cs-mark svg { animation: cs-sweat 1.3s both; }
+/* 坐标跟随实际画幅。汗滴只在眼尾下方短距离滑落。 */
+.cs-actor:is([data-emotion="冷汗"],[data-emotion="心虚"]) .cs-mark {
+  top: var(--cheek-y); left: var(--cheek-x); width: min(10cqh,29px);
+  filter: drop-shadow(1px 1px #fff);
+}
+@keyframes cs-sweat { from { transform: scale(.55); } to { transform: translateY(18%) rotate(-7deg); } }
+.cs-actor[data-action="前倾"] img { animation: cs-lean .32s both; }
+@keyframes cs-lean { 50% { transform: scale(1.08); } to { transform: scale(1.04); } }
+.cs-actor[data-action="点头"] img { animation: cs-nod .4s; }
+@keyframes cs-nod { 45% { transform: translateY(4%) rotate(-3deg); } }
+.cs-actor[data-action="退场"] .cs-pose { animation: cs-exit .55s both; }
+@keyframes cs-exit { to { transform: translateX(calc(var(--out)*120%)); opacity: 0; } }
+
+.cs-tools {
+  position: absolute; top: 0; left: 0; width: 100%; padding: 12px;
+  display: flex; align-items: center; gap: 7px; z-index: 8; pointer-events: none;
+}
+#cs-title, .cs-tools button {
+  background: #302738eb; font-size: 12px; color: #fff6dc; border: 1px solid #fff3c2b0;
+  padding: 6px 10px; border-radius: 5px; line-height: 1.3;
+}
+#cs-title { margin-right: auto; border: none; border-left: 4px solid var(--accent); border-radius: 0; transform: rotate(-1deg); }
+.cs-tools button { pointer-events: auto; }
+.cs-tools button:disabled { color: #ffffffa1; }
+.cs-tools button:not(:disabled):hover { background: #675052; }
+.cs-dialogue {
+  position: relative; grid-area: 2 / 1; margin: 0 3.5% max(16px,env(safe-area-inset-bottom));
+  z-index: 4; border: 3px solid var(--ink); border-radius: 7px 7px 12px 7px;
+  background: repeating-linear-gradient(transparent 0 26px, #8f7c5921 26px 27px), var(--paper);
+  padding: 26px 16px 10px; box-shadow: 4px 5px var(--ink), inset 0 5px var(--accent);
+}
+#cs-name {
+  position: absolute; left: 11px; top: -19px; min-width: 84px; text-align: center;
+  background: var(--accent); border: 2px solid #332937; border-radius: 3px; color: #332937;
+  box-shadow: 2px 2px #332937; padding: 2px 13px; transform: rotate(-3deg); font-size: 16px;
+}
+#cs-copy { font-size: clamp(15px,4.15cqw,19px); line-height: 1.7; height: 5.15em; max-height: 32cqh; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; }
+@container (max-height: 440px) {
+  #cs-copy { height:3.45em; }
+}
+#cs-shown { color: var(--ink); }
+#cs-pending { visibility: hidden; }
+.cs-footer { margin-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+#cs-count, #cs-hint { font-size: 12px; color: var(--muted); font-weight: bold; }
+#cs-count { font-family: monospace; letter-spacing: .08em; }
+.cs-root[data-mode="独白"] .cs-dialogue { --paper: #fff1dc; border-style: dashed; }
+.cs-root[data-mode="旁白"] #cs-name { background: #433747; color: #fff6dc; }
+.cs-root[data-mode="喊话"] #cs-copy { font-size: clamp(19px,5cqw,24px); font-weight: 900; }
+#cs-history {
+  position: absolute; inset: 54px 0 0; z-index: 7; background: #251d2bfa;
+  padding: 8px 22px 20px; overflow: auto; overscroll-behavior: contain;
+}
+#modal-text #cs-history p { padding: 9px 0; border-bottom: 1px dashed #fff7de50; color: #fff4d3; font-size: 15px; }
+.cs-root[data-paused="true"] .cs-screen * { animation-play-state: paused !important; }
+.theme-mafia .cs-root .cs-dialogue { --paper: #292333; --ink: #fff0cf; --muted: #e7bd78; box-shadow: 4px 5px #19151e, inset 0 5px var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .cs-root *, .cs-root *::after { animation: none !important; transition: none !important; }
+}

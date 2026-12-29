@@ -559,15 +559,17 @@
   display: flex;
   justify-content: center;
   align-items: flex-end; /* 让立绘底部对齐 */
-  gap: 20px; /* 两人之间的间距 */
+  gap: 5%;
   margin-bottom: 12px;
-  height: 260px; /* 固定大框高度 */
+  height: clamp(148px, 33dvh, 320px);
   position: relative;
 }
 
 .affinity-portrait {
-  width: 160px;
-  height: 240px;
+  width: min(43%, 215px);
+  min-width: 0;
+  height: 86%;
+  transform-origin: center bottom;
   display: flex;
   align-items: flex-end; /* 底部贴合 */
   justify-content: center;
@@ -577,10 +579,12 @@
   border: none;
 }
 
+.affinity-portrait:only-child { width: min(82%, 290px); }
 .affinity-portrait img {
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center bottom;
   transform-origin: bottom center; /* 以脚底为原点缩放 */
   display: block;
 }
@@ -655,95 +659,6 @@
   height: 100%;
 }
 
-.cutscene-root {
-  position: absolute;
-  inset: 0;
-  background-size: cover;
-  background-position: center;
-  background-color: #222;
-}
-
-.cutscene-stage {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/* 立绘：位置全部 CSS 控制 */
-.cutscene-portrait {
-  position: absolute;
-  top: 42%;
-  width: 260px;
-  height: 360px;
-  transform: translateX(-50%);
-  pointer-events: none;
-  z-index: 5;
-}
-.cutscene-portrait-left   { left: 30%; }
-.cutscene-portrait-center { left: 50%; }
-.cutscene-portrait-right  { left: 75%; }
-
-.cutscene-portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 4px 12px rgba(0,0,0,0.5));
-}
-.cutscene-portrait .portrait-fallback {
-  display: none;
-  width: 100%;
-  height: 100%;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255,255,255,0.85);
-  color: #666;
-  font-size: 14px;
-  border-radius: 12px;
-}
-
-/* 对话框 */
-.cutscene-dialogue {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 16px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 3px solid #333;
-  border-radius: 12px;
-  padding: 14px 16px;
-  height: 160px;
-  box-sizing: border-box;
-  overflow: hidden;
-  cursor: pointer;
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
-}
-.cutscene-line {
-  font-size: 15px;
-  line-height: 1.7;
-  color: #333;
-}
-.cutscene-line .speaker {
-  font-weight: bold;
-  color: #d32f2f;
-  margin-right: 4px;
-}
-.cutscene-hint {
-  text-align: right;
-  font-size: 11px;
-  color: #888;
-  margin-top: 8px;
-  animation: cutHint 1.2s ease-in-out infinite;
-}
-@keyframes cutHint {
-  0%, 100% { opacity: 0.5; }
-  50%      { opacity: 1; }
-}
-
 /* ============================================================
    过场动画：小人动作
    ============================================================ */
@@ -755,34 +670,6 @@
 @keyframes spriteSleep {
   0%, 100% { transform: translate(-50%, calc(-100% + var(--sprite-offset-y))) translateY(0); }
   50%      { transform: translate(-50%, calc(-100% + var(--sprite-offset-y))) translateY(-4px); }
-}
-
-/* 从左边冲进来 */
-.cutscene-stage .sprite.anim-dash-in {
-  animation: spriteDashIn 0.5s ease-out;
-}
-@keyframes spriteDashIn {
-  from {
-    transform: translate(calc(-50% - 320px), calc(-100% + var(--sprite-offset-y)));
-  }
-  to {
-    transform: translate(-50%, calc(-100% + var(--sprite-offset-y)));
-  }
-}
-
-/* 被撞飞：向右上飞出 + 旋转 + 淡出 */
-.cutscene-stage .sprite.anim-knock-out {
-  animation: spriteKnockOut 0.7s ease-out forwards;
-}
-@keyframes spriteKnockOut {
-  0% {
-    transform: translate(-50%, calc(-100% + var(--sprite-offset-y))) translate(0, 0) rotate(0deg);
-    opacity: 1;
-  }
-  100% {
-    transform: translate(-50%, calc(-100% + var(--sprite-offset-y))) translate(220px, -240px) rotate(720deg);
-    opacity: 0;
-  }
 }
 
 /* ============================================================
